@@ -1,8 +1,9 @@
 cmake_minimum_required(VERSION 3.22)
-project(SampledHeadTuner VERSION 1.1.0 LANGUAGES C CXX)
+# macOS mínimo: ANTES de project() (si no, el binario pedía macOS 15 y no abría en macOS 12).
+set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "macOS mínimo")
+project(SampledHeadTuner VERSION 1.1.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "macOS mínimo")
 
 # JUCE: usa una copia local (-DJUCE_DIR=/ruta/JUCE) o la descarga automáticamente
 set(JUCE_DIR "" CACHE PATH "Ruta a una copia local de JUCE")
