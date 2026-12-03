@@ -21,6 +21,7 @@ App web (PWA, un solo `index.html`) de afinador + detector de acordes, de la ser
 - 1.01: línea de bajo (piano-roll, lista, notas más usadas, escuchar, exportación); selector de afinación (p. ej. Open D) en los diagramas de acordes; informe de errores .txt automático + botón «Descargar informe (.txt)»; pie con versión; ajustes de maquetación en escritorio.
 
 ## Reglas permanentes
+- **Móvil y zoom (regla de todas las apps de Sampled Head, desde 26.12.7)**: toda zona que se pueda ampliar (rejillas, piano roll, formas de onda, secuenciadores…) se amplía pellizcando con dos dedos y se desplaza con dos dedos; un dedo sigue editando. En el móvil (desde 360 px de ancho): una vista cada vez con pestañas grandes abajo, botones de ~44 px, textos de 12 px o más, etiquetas estrechas, lo poco usado tras «⋯ Más» y nada cortado. Probar con tamaños de móvil y gestos de dos dedos. Detalle en la hoja de SH-apps («Móvil y zoom — REGLA»).
 - Versión en el pie; entrega `sampledhead-tuner-vN.zip` con carpeta, standalone y esta hoja.
 - Informe de error automático y manual (sin contenido de archivos).
 - Probar en navegador headless y decir qué no se probó.
