@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 # macOS mínimo: ANTES de project() (si no, el binario pedía macOS 15 y no abría en macOS 12).
 set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "macOS mínimo")
-project(SampledHeadTuner VERSION 1.1.1 LANGUAGES C CXX)
+project(SampledHeadTuner VERSION 1.2.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 
@@ -25,7 +25,7 @@ endif()
 
 juce_add_plugin(SampledHeadTuner
     COMPANY_NAME "Sampled Head"
-    PRODUCT_NAME "SampledHead Tuner"
+    PRODUCT_NAME "TunerHead"   # 1.2.0: antes «SampledHead Tuner» (los códigos Smhd/Shtu no cambian: los proyectos lo siguen encontrando)
     BUNDLE_ID "com.sampledhead.tuner"
     PLUGIN_MANUFACTURER_CODE Smhd
     PLUGIN_CODE Shtu
@@ -36,7 +36,7 @@ juce_add_plugin(SampledHeadTuner
     VST3_CATEGORIES Fx Analyzer Tools
     AU_MAIN_TYPE kAudioUnitType_Effect
     MICROPHONE_PERMISSION_ENABLED TRUE
-    MICROPHONE_PERMISSION_TEXT "SampledHead Tuner necesita la entrada de audio para afinar tu instrumento."
+    MICROPHONE_PERMISSION_TEXT "TunerHead necesita la entrada de audio para afinar tu instrumento."
     COPY_PLUGIN_AFTER_BUILD FALSE)
 
 target_sources(SampledHeadTuner PRIVATE

@@ -1,6 +1,6 @@
-# SampledHead Tuner VST — Hoja de proyecto
+# TunerHead VST (antes SampledHead Tuner) — Hoja de proyecto
 
-**Versión actual:** 1.0.0 (18-11-2026) · descargas en Releases (`vst-v1.0.0`)
+**Versión actual:** 1.2.0 (16-12-2026) · descargas en Releases (`vst-vX.Y.Z`, zips `TunerHead-VST-…`)
 
 ## Descripción
 Versión plugin del afinador SampledHead Tuner (la web está en la raíz de este repositorio). Efecto VST3 (Windows/Mac),
@@ -41,6 +41,7 @@ interfaz muestra nota, cents, Hz y una aguja de ±50 cents.
 - Probar antes de entregar con `TunerTests` (y la carga del `.vst3`).
 
 ## Historial
+- **v1.2.0** (16-12-2026): **TunerHead.** Nombre nuevo (PRODUCT_NAME «TunerHead»; mismos códigos Smhd/Shtu y BUNDLE_ID: los proyectos lo siguen encontrando). Modos Afinador / Nota / Acorde / Escala con el motor común `Source/tunerhead.h` (copia del de la MPC); Escucha Todo / Solo bajo / Sin bajo; Memoria 8 s / 30 s / toda; «Guardar para BassHead» → Documentos/SampledHead/tunerhead-escala.txt (BassHead VST 1.1 lo toma). Parámetros nuevos al final: `view`, `listen`, `memory`. Informes en Documentos/TunerHead. Pruebas locales (JUCE 9.0.5, Linux): todo OK; G2 exacto, Sol menor pentatónica, Gm7, archivo para BassHead, estado del modo; capturas de los cuatro modos.
 - **v1.1.0** (18-11-2026): aviso de versión nueva en la ventana del plugin.
 - **1.0.0** (18-11-2026): primera versión del plugin.
 

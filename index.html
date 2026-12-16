@@ -1,10 +1,16 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a0d11"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tuner">
-<title>SampledHead Tuner</title><link rel="manifest" href="manifest.webmanifest">
+<title>TunerHead</title><link rel="manifest" href="manifest.webmanifest">
 <style>:root{--bg:#0a0d11;--p1:#11161c;--p2:#182029;--p3:#202a35;--ln:#283441;--tx:#e8eef4;--mu:#8997a6;--acc:#2dd4bf;--acc-d:rgba(45,212,191,.16);--vio:#a78bfa;--tea:#2dd4bf;--ok:#34d399;--warn:#fbbf24;--bad:#fb7185;--r:14px;--fs:15px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:var(--fs)/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
 body[data-tab=chords]{--acc:var(--vio);--acc-d:rgba(167,139,250,.16)}
+@media(max-width:480px){.logo small{display:none}}
+body[data-tab=key]{--acc:var(--warn);--acc-d:rgba(251,191,36,.16)}
+.kBig{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;min-height:64px}.kRoot{font-size:60px;font-weight:800;line-height:1;color:var(--warn)}.kRoot.idle{color:var(--mu)}.kScale{font-size:24px;font-weight:800}
+.kBars{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:78px;margin:10px 0 2px}.kBars div{background:var(--p3);border-radius:4px;position:relative;height:100%}.kBars i{position:absolute;left:0;right:0;bottom:0;border-radius:4px;background:#3b4660}.kBars i.in{background:var(--tea)}.kBars i.rt{background:var(--warn)}
+.kLab{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;font-size:11px;text-align:center;color:var(--mu)}.kLab b{color:var(--tx)}
+.kNow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kNow>div{background:var(--p2);border:1px solid var(--ln);border-radius:12px;padding:8px 10px}.kNow b{display:block;font-size:26px;line-height:1.1}.kNow small{color:var(--mu);font-size:12px}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(10,13,17,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
@@ -12,9 +18,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .logo svg{flex:none}.logo b{font-weight:800}.logo small{color:var(--acc);font-weight:700;margin-left:4px;transition:color .2s}
 .ib{min-width:38px;height:36px;border-radius:10px;background:var(--p2);border:1px solid var(--ln);display:grid;place-items:center;padding:0 8px;font-size:13px;font-weight:700}
 .ib:active{background:var(--p3)}
-.tabs{position:sticky;top:53px;z-index:19;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 10px;background:var(--bg)}
+.tabs{position:sticky;top:53px;z-index:19;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:8px 10px;background:var(--bg)}
 .tab{position:relative;height:44px;border-radius:12px;background:var(--p1);border:1px solid var(--ln);color:var(--mu);font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;transition:.15s}
-.tab[data-c=tuner]{--c:var(--tea)}.tab[data-c=chords]{--c:var(--vio)}
+.tab[data-c=tuner]{--c:var(--tea)}.tab[data-c=chords]{--c:var(--vio)}.tab[data-c=key]{--c:var(--warn)}
 .tab.on{color:var(--tx);border-color:var(--c);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 22%,var(--p1)),var(--p1));box-shadow:0 0 0 1px var(--c) inset,0 4px 18px -8px var(--c);font-size:16px}
 .tab i{width:8px;height:8px;border-radius:50%;background:var(--c);opacity:.5}.tab.on i{opacity:1;box-shadow:0 0 8px var(--c)}
 .unit{max-width:640px;margin:0 auto;padding:4px 10px 20px}
@@ -119,7 +125,7 @@ details.sec::before{content:"";position:absolute;left:0;top:12px;bottom:12px;wid
   :root{--fs:15.5px}
   .unit,.foot{max-width:1120px}
   .view.on.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 14px;align-items:start}
-  .tabs{max-width:420px;margin:0 auto}
+  .tabs{max-width:600px;margin:0 auto}
   .sheet{border-radius:18px;margin-bottom:5vh}
   .ov{align-items:center}
   .bigNote{font-size:84px;min-height:84px}.gauge canvas{height:170px}
@@ -140,13 +146,13 @@ details.sec::before{content:"";position:absolute;left:0;top:12px;bottom:12px;wid
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body data-tab="tuner">
-<header class="top"><div class="logo"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="9" width="3" height="8" rx="1.5" fill="#2dd4bf"/><rect x="7" y="5" width="3" height="16" rx="1.5" fill="#2dd4bf"/><rect x="12" y="2" width="3" height="22" rx="1.5" fill="#2dd4bf"/><rect x="17" y="6" width="3" height="14" rx="1.5" fill="#a78bfa"/><rect x="22" y="10" width="3" height="6" rx="1.5" fill="#a78bfa"/></svg><span><b>SampledHead</b><small>Tuner</small></span></div><button class="ib" id="langB" aria-label="Language">🇪🇸 ES</button><button class="ib" id="setB" data-act="settings" aria-label="Settings">⚙</button><button class="ib" id="gdB" data-act="guide" aria-label="Guide">?</button><button class="ib" id="menuB" aria-label="Menú">&#9776;</button></header>
-<nav class="tabs"><button class="tab on" id="tabT" data-act="tab" data-v="tuner" data-c="tuner"><i></i>Afinador</button><button class="tab" id="tabC" data-act="tab" data-v="chords" data-c="chords"><i></i>Acordes</button></nav>
-<main class="unit"><section class="view on" id="vTuner"></section><section class="view" id="vChords"></section></main>
-<footer class="foot"><span id="ftVer">SampledHead Tuner v1.02</span><button class="btn sm" id="rptB" data-act="rpt">Descargar informe (.txt)</button></footer>
+<header class="top"><div class="logo"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="9" width="3" height="8" rx="1.5" fill="#2dd4bf"/><rect x="7" y="5" width="3" height="16" rx="1.5" fill="#2dd4bf"/><rect x="12" y="2" width="3" height="22" rx="1.5" fill="#2dd4bf"/><rect x="17" y="6" width="3" height="14" rx="1.5" fill="#a78bfa"/><rect x="22" y="10" width="3" height="6" rx="1.5" fill="#a78bfa"/></svg><span><b>TunerHead</b><small>Sampled Head</small></span></div><button class="ib" id="langB" aria-label="Language">🇪🇸 ES</button><button class="ib" id="setB" data-act="settings" aria-label="Settings">⚙</button><button class="ib" id="gdB" data-act="guide" aria-label="Guide">?</button><button class="ib" id="menuB" aria-label="Menú">&#9776;</button></header>
+<nav class="tabs"><button class="tab on" id="tabT" data-act="tab" data-v="tuner" data-c="tuner"><i></i>Afinador</button><button class="tab" id="tabC" data-act="tab" data-v="chords" data-c="chords"><i></i>Acordes</button><button class="tab" id="tabK" data-act="tab" data-v="key" data-c="key"><i></i>Escala</button></nav>
+<main class="unit"><section class="view on" id="vTuner"></section><section class="view" id="vChords"></section><section class="view" id="vKey"></section></main>
+<footer class="foot"><span id="ftVer">TunerHead</span><button class="btn sm" id="rptB" data-act="rpt">Descargar informe (.txt)</button></footer>
 <div id="toast" role="status"></div>
 <script>
-/* SampledHead Tuner — informe de error (.txt) automático y manual */
+/* TunerHead — informe de error (.txt) automático y manual */
 const RPT=(function(){
   const T0=Date.now(), con=[], steps=[], ctx={where:'',stage:'',progress:'',file:null,partial:null}, seen={};
   let nAuto=0, lastAuto=0, lastText='';
@@ -161,7 +167,7 @@ const RPT=(function(){
   function ver(){ try{ return VER; }catch(e){ return '?'; } }
   async function build(kind,err,where){
     const L=[], add=function(k,v){ L.push(k+': '+v); }, nav=navigator;
-    L.push('SampledHead Tuner — informe de error'); L.push('======================================');
+    L.push('TunerHead — informe de error'); L.push('======================================');
     add('Versión',ver()); add('Tipo',kind); add('Fecha (ISO)',new Date().toISOString()); add('Fecha (local)',new Date().toString());
     add('Tiempo desde el inicio',((Date.now()-T0)/1000).toFixed(1)+' s');
     add('Dónde ocurrió',where||ctx.where||'(sin datos)'); add('Etapa',ctx.stage||'(sin datos)'); add('Progreso',ctx.progress||'(sin datos)');
@@ -190,7 +196,7 @@ const RPT=(function(){
   }
   function download(text){
     const d=new Date(), p=function(n){ return (n<10?'0':'')+n; };
-    const name='sampledhead-tuner-informe-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.txt';
+    const name='tunerhead-informe-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.txt';
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})); a.download=name; document.body.appendChild(a); a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
   }
@@ -214,7 +220,7 @@ const RPT=(function(){
 })();
 function safe(fn,name){ return function(){ try{ fn(); }catch(e){ RPT.err(e,name); } }; }
 
-/* SampledHead Tuner — teoría: notas, escalas, afinaciones, acordes, digitaciones */
+/* TunerHead — teoría: notas, escalas, afinaciones, acordes, digitaciones */
 const TH=(function(){
 'use strict';
 const LET_S=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
@@ -500,7 +506,7 @@ function fingerings(tun,tones,root,bass,o){
 return {names:names,pcName:pcName,noteName:noteName,parseNote:parseNote,mf:mf,fm:fm,SC:SC,SCI:SCI,SCAT:SCAT,scaleMask:scaleMask,CT:CT,CTI:CTI,isMinor:isMinor,chordName:chordName,chordNotes:chordNotes,roman:roman,diatonic:diatonic,INSTR:INSTR,TCAT:TCAT,TUN:TUN,TUNI:TUNI,makeTuning:makeTuning,fingerings:fingerings};
 })();
 
-/* SampledHead Tuner — DSP: FFT, afinador (YIN + ajuste armónico con inarmonicidad), cromagrama, acordes, tonalidad */
+/* TunerHead — DSP: FFT, afinador (YIN + ajuste armónico con inarmonicidad), cromagrama, acordes, tonalidad */
 const SHD=(function(){
 'use strict';
 const PI=Math.PI, LN2=Math.log(2);
@@ -867,13 +873,24 @@ function viterbi(E,S,stay,sw){
 return {fft:fft,pitch:pitch,yin:yin,refine:refine,spectrum:spectrum,pickPeaks:pickPeaks,tuningAcc:tuningAcc,tuningFrom:tuningFrom,chromaOf:chromaOf,bassOf:bassOf,initTemplates:initTemplates,scoreChords:scoreChords,rankScales:rankScales,Tracker:Tracker,viterbi:viterbi,bassInit:bassInit,bassStep:bassStep,bassNotes:bassNotes,bassLine:bassLine,rmsOf:rmsOf,cents:cents,median:median};
 })();
 
-/* SampledHead Tuner — app: textos, estado, utilidades, audio */
-const VER='26.12.62';
+/* TunerHead — app: textos, estado, utilidades, audio */
+const VER='26.12.63';
 /* ===== i18n ===== */
 const D={}; function d(k,es,en){D[k]=[es,en];}
 let LANG='es';
 function t(k){ const v=D[k]; return v?v[LANG==='en'?1:0]:k; }
 d('tuner','Afinador','Tuner'); d('chords','Acordes','Chords');
+d('kTab','Escala','Key'); d('kListen','Escucha','Listen'); d('kAll','Todo','All'); d('kBass','Solo bajo','Bass only'); d('kNoBass','Sin bajo','No bass');
+d('kMem','Memoria','Memory'); d('kShort','8 s','8 s'); d('kMid','30 s','30 s'); d('kLong','Toda','All');
+d('kLive','En directo','Live'); d('kFile','Archivo','File'); d('kWait','Escuchando… deja sonar la canción unos segundos','Listening… let the song play for a few seconds');
+d('kNoThird','No suena ninguna tercera: mayor o menor es una suposición','No third is sounding: major or minor is a guess');
+d('kSure','Seguridad','Confidence'); d('kSecs','{s} s de música','{s} s of music'); d('kOct','Octava para BassHead: {o}','BassHead octave: {o}');
+d('kNote','Nota','Note'); d('kBassNow','Bajo','Bass'); d('kChord','Acorde','Chord'); d('kSend','Enviar a BassHead','Send to BassHead');
+d('kSent','Enviada a BassHead: {n}. Ábrelo y pulsa «Tomar escala de TunerHead».','Sent to BassHead: {n}. Open it and press “Take scale from TunerHead”.');
+d('kOpenBH','Abrir BassHead','Open BassHead'); d('kTxt','Archivo para la MPC (.txt)','File for the MPC (.txt)'); d('kRestart','Empezar de nuevo','Start again');
+d('kNoKey','Todavía no hay escala.','No scale yet.'); d('kFileHint','Elige una canción o un sample: se analiza entero con el mismo motor que el plugin de la MPC.','Pick a song or a sample: it is analysed in full with the same engine as the MPC plugin.');
+d('kAnalyzing','Analizando…','Analysing…'); d('kSame','Mismo motor que TunerHead para la MPC Sample y el VST: misma lectura en todas partes.','Same engine as TunerHead for the MPC Sample and the VST: same reading everywhere.');
+d('kTxtHint','Copia el .txt a Melodee/SampledHead/ en la tarjeta y BassHead (página NOTAS, PUSH) lo toma.','Copy the .txt to Melodee/SampledHead/ on the card and BassHead (NOTES page, PUSH) takes it.');
 d('guide','Guía','Guide'); d('settings','Ajustes','Settings'); d('close','Cerrar','Close');
 d('micOn','Activar micrófono','Enable microphone'); d('micOff','Detener','Stop');
 d('micErr','No se pudo abrir el micrófono: ','Could not open the microphone: ');
@@ -917,7 +934,7 @@ d('inputDef','Predeterminada','Default'); d('refresh','Actualizar lista','Refres
 d('tuneAuto','Compensar tonalidad desafinada (grabaciones)','Compensate detuned recordings');
 d('backup','Copia de seguridad','Backup'); d('export','Exportar','Export'); d('import','Importar','Import'); d('imported','Ajustes importados','Settings imported'); d('badFile','Archivo no válido','Invalid file');
 d('resetAll','Borrar todos los ajustes','Erase all settings'); d('resetQ','¿Borrar todos los ajustes, favoritas y afinaciones propias?','Erase all settings, favorites and custom tunings?');
-d('about','SampledHead Tuner · versión ','SampledHead Tuner · version ');
+d('about','TunerHead · versión ','TunerHead · version ');
 d('inst_guitar','Guitarra','Guitar'); d('inst_bass','Bajo','Bass'); d('inst_ukulele','Ukelele','Ukulele'); d('inst_banjo','Banjo','Banjo'); d('inst_chrom','Cromát.','Chrom.'); d('inst_piano','Piano','Piano');
 d('suspended','Pausado: la app estaba en segundo plano','Paused: the app was in the background');
 d('resume','Reanudar','Resume');
@@ -939,7 +956,7 @@ d('errRep','Ha ocurrido un error: se ha descargado un informe (.txt).','An error
 
 /* ===== estado ===== */
 const KEY='sampledhead.tuner';
-const DEF={lang:null,notes:'let',acc:'auto',a4:440,tol:3,gate:-52,view:'needle',wake:false,inst:'guitar',
+const DEF={kSrc:0,kMem:1,lang:null,notes:'let',acc:'auto',a4:440,tol:3,gate:-52,view:'needle',wake:false,inst:'guitar',
   tun:{guitar:'std',bass:'std',ukulele:'std',banjo:'og'},capo:0,auto:true,sel:0,devId:'',tuneAuto:true,
   fav:{tun:[],sc:[]},custom:[],scale:{root:0,id:'maj'},scaleOn:false,scStr:0.6,tScale:false,
   cLevel:2,cInst:'guitar',tab:'tuner',cMode:'live',fold:{},micOk:false};
@@ -1018,10 +1035,14 @@ const Eng={ctx:null,stream:null,src:null,an:null,buf:null,on:false,fs:44100,devs
     catch(e){ if(S.devId){ S.devId=''; save(); try{ delete a.deviceId; st=await navigator.mediaDevices.getUserMedia({audio:a}); }catch(e2){ toast(t('micErr')+(e2.message||e2.name)); return false; } } else { toast(t('micErr')+(e.message||e.name)); return false; } }
     this.stream=st; this.src=ctx.createMediaStreamSource(st); this.an=ctx.createAnalyser(); this.an.fftSize=16384; this.an.smoothingTimeConstant=0; this.src.connect(this.an);
     this.buf=new Float32Array(this.an.fftSize); this.fs=ctx.sampleRate; this.on=true; S.micOk=true; save();
+    /* TunerHead: el motor de la pestaña Escala necesita el audio seguido (no fotos del analizador) */
+    try{ this.tap=ctx.createScriptProcessor(2048,1,1); this.tapOut=ctx.createGain(); this.tapOut.gain.value=0;
+      this.tap.onaudioprocess=function(ev){ if(S.tab==='key'&&KS.live) KS.feed(ev.inputBuffer.getChannelData(0)); };
+      this.src.connect(this.tap); this.tap.connect(this.tapOut); this.tapOut.connect(ctx.destination); }catch(e){ RPT.err(e,'toma de audio de la Escala'); }
     st.getAudioTracks().forEach(function(tr){ tr.onended=function(){ Eng.stop(); toast(t('trk')); renderMic(); }; });
     this.listDevs(); wakeSet(true); return true;
   },
-  stop:function(){ if(!this.on) return; try{ this.src.disconnect(); }catch(e){} this.stream.getTracks().forEach(function(tr){ tr.onended=null; tr.stop(); }); this.stream=null; this.src=null; this.an=null; this.on=false; wakeSet(false); },
+  stop:function(){ if(!this.on) return; try{ this.src.disconnect(); }catch(e){} try{ if(this.tap){ this.tap.onaudioprocess=null; this.tap.disconnect(); this.tapOut.disconnect(); this.tap=null; } }catch(e){} this.stream.getTracks().forEach(function(tr){ tr.onended=null; tr.stop(); }); this.stream=null; this.src=null; this.an=null; this.on=false; wakeSet(false); },
   read:function(n){ this.an.getFloatTimeDomainData(this.buf); return this.buf.subarray(this.buf.length-n); },
   listDevs:async function(){ try{ const l=await navigator.mediaDevices.enumerateDevices(); this.devs=l.filter(function(x){return x.kind==='audioinput';}); }catch(e){} }
 };
@@ -1475,13 +1496,16 @@ function applySet(k,v){
   else if(k==='devId'){ if(Eng.on){ Eng.stop(); Eng.start().then(renderMic); } }
   else if(k==='gate'){ const l=$('.sh-b .fld label[data-g]'); }
 }
-function backupExport(){ dl(new Blob([JSON.stringify({app:'sampledhead-tuner',v:VER,S:S},null,1)],{type:'application/json'}),'sampledhead_tuner_backup.json'); }
+function backupExport(){ dl(new Blob([JSON.stringify({app:'sampledhead-tuner',v:VER,S:S},null,1)],{type:'application/json'}),'tunerhead_backup.json'); }
 function backupImport(file){ const fr=new FileReader(); fr.onload=function(){ try{ const o=JSON.parse(fr.result); if(!o||o.app!=='sampledhead-tuner'||!o.S) throw 0; S=Object.assign(JSON.parse(JSON.stringify(DEF)),o.S); save(); LANG=S.lang||LANG; applyLang(); closeSheet(); toast(t('imported')); }catch(e){ toast(t('badFile')); } }; fr.readAsText(file); }
 /* ===== Guía ===== */
 const GUIDE=[
 ['Qué es','What it is',
-'<p>SampledHead Tuner es la app hermana del Sampler y del Editor: un <b>afinador de precisión</b> y un <b>detector de acordes y escalas</b>. Todo se calcula en tu dispositivo; el audio no sale de él.</p><p>Tiene dos pestañas: <b>Afinador</b> (turquesa) y <b>Acordes</b> (violeta). Los ajustes (⚙), el idioma y esta guía están en la barra superior.</p>',
-'<p>SampledHead Tuner is the sister app of the Sampler and the Editor: a <b>precision tuner</b> and a <b>chord and scale detector</b>. Everything is computed on your device; audio never leaves it.</p><p>Two tabs: <b>Tuner</b> (teal) and <b>Chords</b> (violet). Settings (⚙), language and this guide live in the top bar.</p>'],
+'<p>TunerHead es la app hermana del Sampler y del Editor: un <b>afinador de precisión</b> y un <b>detector de acordes y escalas</b>. Todo se calcula en tu dispositivo; el audio no sale de él.</p><p>Antes se llamaba SampledHead Tuner. Es la misma app que el plugin <b>TunerHead</b> para la MPC Sample (Melodee y firmware de Akai) y el VST3/AU: el mismo motor y las mismas lecturas.</p><p>Tiene tres pestañas: <b>Afinador</b> (turquesa), <b>Acordes</b> (violeta) y <b>Escala</b> (ámbar). Los ajustes (⚙), el idioma y esta guía están en la barra superior.</p>',
+'<p>TunerHead is the sister app of the Sampler and the Editor: a <b>precision tuner</b> and a <b>chord and scale detector</b>. Everything is computed on your device; audio never leaves it.</p><p>It used to be called SampledHead Tuner. It is the same app as the <b>TunerHead</b> plugin for the MPC Sample (Melodee and Akai firmware) and the VST3/AU: same engine, same readings.</p><p>Three tabs: <b>Tuner</b> (teal), <b>Chords</b> (violet) and <b>Key</b> (amber). Settings (⚙), language and this guide live in the top bar.</p>'],
+['Escala para BassHead','Key for BassHead',
+'<p>La pestaña <b>Escala</b> usa el motor de TunerHead (el de la MPC y el VST). Escucha el micro o la entrada que elijas, o analiza un <b>archivo</b> entero, y propone la <b>raíz y la escala</b> con las mismas escalas que BassHead: menor y mayor pentatónica, menor, dórica, blues, mayor, mixolidia, menor armónica y frigia.</p><ul><li><b>Escucha</b>: <b>Todo</b>, <b>Solo bajo</b> (solo lo grave: la nota del bajo aunque suene con más cosas) o <b>Sin bajo</b> (acordes y melodías sin el bajo).</li><li><b>Memoria</b>: cuánto recuerda (8 s, 30 s o toda la toma). <b>Empezar de nuevo</b> la borra.</li><li>Debajo, las 12 notas: en color las de la escala (la raíz en ámbar). La <b>octava para BassHead</b> sale de la nota del bajo que más ha sonado.</li><li><b>Enviar a BassHead</b>: la deja guardada en este navegador; en BassHead web, «Tomar escala de TunerHead» la pone en el banco que ves. <b>Archivo para la MPC</b>: copia el .txt a Melodee/SampledHead/ en la tarjeta y BassHead para Melodee la toma con PUSH en la página NOTAS.</li><li>Si no suena ninguna tercera (un bajo que solo toca raíces), avisa: mayor o menor es una suposición.</li></ul>',
+'<p>The <b>Key</b> tab uses the TunerHead engine (the one in the MPC plugin and the VST). It listens to the mic or the input you choose, or analyses a whole <b>file</b>, and suggests the <b>root and scale</b> using the same scales as BassHead: minor and major pentatonic, minor, Dorian, blues, major, Mixolydian, harmonic minor and Phrygian.</p><ul><li><b>Listen</b>: <b>All</b>, <b>Bass only</b> (just the low end: the bass note even in a mix) or <b>No bass</b> (chords and melodies without the bass).</li><li><b>Memory</b>: how much it remembers (8 s, 30 s or the whole take). <b>Start again</b> clears it.</li><li>Below, the 12 notes: the scale notes in colour (the root in amber). The <b>BassHead octave</b> comes from the bass note heard most.</li><li><b>Send to BassHead</b>: saves it in this browser; in BassHead web, “Take scale from TunerHead” puts it in the bank you see. <b>File for the MPC</b>: copy the .txt to Melodee/SampledHead/ on the card and BassHead for Melodee takes it with PUSH on the NOTES page.</li><li>If no third is sounding (a bass that only plays roots), it says so: major or minor is a guess.</li></ul>'],
 ['Primeros pasos y micrófono','Getting started and microphone',
 '<p>Pulsa <b>Activar micrófono</b> y acepta el permiso. La app pide al navegador la señal <b>sin cancelación de eco, sin reducción de ruido y sin control automático de ganancia</b>, porque esos filtros estropean la medida del tono.</p><ul><li>En Ajustes puedes elegir otra <b>entrada</b> (interfaz USB, entrada de línea, micro externo). En Android, una interfaz USB suele aparecer como micrófono; en iOS Safari solo se usa la entrada predeterminada.</li><li>El micrófono se mantiene al cambiar de pestaña y se pausa si la app pasa a segundo plano.</li><li>Hace falta abrir la app desde <b>HTTPS</b> (GitHub Pages sirve) o desde localhost.</li></ul>',
 '<p>Press <b>Enable microphone</b> and accept the permission. The app asks the browser for the signal <b>without echo cancellation, noise suppression or automatic gain</b>, since those filters distort pitch measurement.</p><ul><li>In Settings you can choose another <b>input</b> (USB interface, line in, external mic). On Android a USB interface usually shows up as a microphone; on iOS Safari only the default input is used.</li><li>The microphone stays on when you switch tabs and pauses when the app goes to the background.</li><li>The app must be opened over <b>HTTPS</b> (GitHub Pages works) or localhost.</li></ul>'],
@@ -1532,17 +1556,18 @@ function openGuide(){
 /* ===== Idioma, pestañas, eventos ===== */
 function applyLang(){
   document.documentElement.lang=LANG;
-  $('#tabT').lastChild.textContent=t('tuner'); $('#tabC').lastChild.textContent=t('chords');
-  $('#rptB').textContent=t('report'); $('#ftVer').textContent='SampledHead Tuner v'+VER;
+  $('#tabT').lastChild.textContent=t('tuner'); $('#tabC').lastChild.textContent=t('chords'); $('#tabK').lastChild.textContent=t('kTab');
+  $('#rptB').textContent=t('report'); $('#ftVer').textContent='TunerHead v'+VER;
   $('#langB').textContent=(LANG==='es'?'🇪🇸 ES':'🇬🇧 EN'); $('#setB').setAttribute('aria-label',t('settings')); $('#gdB').setAttribute('aria-label',t('guide'));
-  renderTuner(); renderChords(); refreshScale();
+  renderTuner(); renderChords(); refreshScale(); renderKeyView();
 }
 function setTab(k){
   RPT.step('pestaña '+k);
-  if(S.tab===k&&$('#vTuner').classList.contains('on')===(k==='tuner')) return;
+  if(S.tab===k&&$('#vTuner').classList.contains('on')===(k==='tuner')&&$('#vKey').classList.contains('on')===(k==='key')) return;
   S.tab=k; save(); if(k!=='tuner') droneSet(null); const db=$('#droneBtn'); if(db) db.classList.remove('pri');
-  document.body.dataset.tab=k; $('#tabT').classList.toggle('on',k==='tuner'); $('#tabC').classList.toggle('on',k==='chords');
-  $('#vTuner').classList.toggle('on',k==='tuner'); $('#vChords').classList.toggle('on',k==='chords');
+  document.body.dataset.tab=k; $('#tabT').classList.toggle('on',k==='tuner'); $('#tabC').classList.toggle('on',k==='chords'); $('#tabK').classList.toggle('on',k==='key');
+  $('#vTuner').classList.toggle('on',k==='tuner'); $('#vChords').classList.toggle('on',k==='chords'); $('#vKey').classList.toggle('on',k==='key');
+  if(k==='key') renderKeyView();
   if(k==='chords'&&S.cMode==='file'&&FA.res) renderFileRes();
 }
 let _bs=null, _bsT=0;
@@ -1609,7 +1634,7 @@ function init(){
     const tg=e.target.tagName; if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA') return;
     if(e.key==='Escape') closeSheet();
     else if(e.key===' '){ e.preventDefault(); ACT.mic(); }
-    else if(e.key==='t'||e.key==='T') setTab('tuner'); else if(e.key==='c'||e.key==='C') setTab('chords');
+    else if(e.key==='t'||e.key==='T') setTab('tuner'); else if(e.key==='c'||e.key==='C') setTab('chords'); else if(e.key==='e'||e.key==='E') setTab('key');
     else if(e.key==='a'||e.key==='A'){ if(S.tab==='tuner'&&S.inst!=='chrom'){ S.auto=!S.auto; save(); renderTuner(); } }
   });
   document.addEventListener('visibilitychange',function(){
@@ -1617,14 +1642,328 @@ function init(){
     else{ if(Eng.on){ Eng.stream.getAudioTracks().forEach(function(tr){ tr.enabled=true; }); if(Eng.ctx) Eng.ctx.resume().catch(function(){}); resetTS(); CS.tr.reset(); wakeSet(true); } }
   });
   $('#langB').addEventListener('click',ACT.lang);
-  document.body.dataset.tab=S.tab; $('#vTuner').classList.toggle('on',S.tab==='tuner'); $('#vChords').classList.toggle('on',S.tab==='chords'); $('#tabT').classList.toggle('on',S.tab==='tuner'); $('#tabC').classList.toggle('on',S.tab==='chords');
+  document.body.dataset.tab=S.tab; $('#vTuner').classList.toggle('on',S.tab==='tuner'); $('#vChords').classList.toggle('on',S.tab==='chords'); $('#vKey').classList.toggle('on',S.tab==='key'); $('#tabT').classList.toggle('on',S.tab==='tuner'); $('#tabC').classList.toggle('on',S.tab==='chords'); $('#tabK').classList.toggle('on',S.tab==='key');
   applyLang();
-  setInterval(safe(tunerFrame,'afinador (frame)'),55); setInterval(safe(chordFrame,'acordes (frame)'),110); gaugeLoop(); fileLoop();
+  setInterval(safe(tunerFrame,'afinador (frame)'),55); setInterval(safe(chordFrame,'acordes (frame)'),110); setInterval(safe(keyFrame,'escala (frame)'),120); gaugeLoop(); fileLoop();
   if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function(){});
 }
 window.addEventListener('DOMContentLoaded',init);
 
 
+</script>
+<script>
+/* TunerHead — motor en JavaScript (Sampled Head, 2026). Traducción línea a línea de dsp/tunerhead.h (el de la MPC y el VST):
+   las mismas lecturas de nota, bajo, acorde y escala. No cambiar aquí sin cambiar allí.
+   API: const e=new THE.Engine(); e.prepare(48000); e.setSource(0|1|2); e.setMemory(0|1|2); e.setA4(440); e.setGateDb(-60);
+        e.process(L, R|null, n); e.reading() → {note,hz,midi,cents,noteNum,bass,bassNote,chord,chordRoot,chordType,chordBass,
+        chroma[12],key,keyRoot,keyScale,keyConf,keySeconds,keyNoThird,bassOct,keyChroma[12]}; e.resetKey(). */
+const THE=(function(){
+'use strict';
+const PI=Math.PI;
+const NOTE_NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const NOTE_NAMES_ES=['DO','DO#','RE','RE#','MI','FA','FA#','SOL','SOL#','LA','LA#','SI'];
+/* mismas escalas e índices que BassHead (la 9, cromática, nunca se propone) */
+const SCALE_NAMES=['Menor pentatónica','Menor','Dórica','Blues','Mayor pentatónica','Mayor','Mixolidia','Menor armónica','Frigia','Cromática'];
+const SCALE_NAMES_EN=['Minor pentatonic','Minor','Dorian','Blues','Major pentatonic','Major','Mixolydian','Harmonic minor','Phrygian','Chromatic'];
+const SCALE_STEPS=[[0,3,5,7,10],[0,2,3,5,7,8,10],[0,2,3,5,7,9,10],[0,3,5,6,7,10],[0,2,4,7,9],[0,2,4,5,7,9,11],[0,2,4,5,7,9,10],[0,2,3,5,7,8,11],[0,1,3,5,7,8,10],[0,1,2,3,4,5,6,7,8,9,10,11]];
+function inScale(sc,deg){ return SCALE_STEPS[sc].indexOf(deg)>=0; }
+const CHORD_SUFFIX=['','m','7','maj7','m7','m7b5','dim','aug','sus2','sus4','5'];
+const CHORD_TONES=[[0,4,7],[0,3,7],[0,4,7,10],[0,4,7,11],[0,3,7,10],[0,3,6,10],[0,3,6],[0,4,8],[0,2,7],[0,5,7],[0,7]];
+const NCHORDS=11, BASS_CUT=170;
+function chordName(root,type,bass,es){ const N=es?NOTE_NAMES_ES:NOTE_NAMES; return N[root]+CHORD_SUFFIX[type]+(bass>=0&&bass!==root?'/'+N[bass]:''); }
+
+function Biquad(){ this.b0=1; this.b1=0; this.b2=0; this.a1=0; this.a2=0; this.z1=0; this.z2=0; }
+Biquad.prototype.lowpass=function(fs,f,q){ const w=2*PI*f/fs,c=Math.cos(w),s=Math.sin(w),al=s/(2*q),a0=1+al; this.b0=(1-c)/2/a0; this.b1=(1-c)/a0; this.b2=this.b0; this.a1=-2*c/a0; this.a2=(1-al)/a0; };
+Biquad.prototype.highpass=function(fs,f,q){ const w=2*PI*f/fs,c=Math.cos(w),s=Math.sin(w),al=s/(2*q),a0=1+al; this.b0=(1+c)/2/a0; this.b1=-(1+c)/a0; this.b2=this.b0; this.a1=-2*c/a0; this.a2=(1-al)/a0; };
+Biquad.prototype.run=function(x){ const y=this.b0*x+this.z1; this.z1=this.b1*x-this.a1*y+this.z2; this.z2=this.b2*x-this.a2*y; return y; };
+Biquad.prototype.clear=function(){ this.z1=this.z2=0; };
+function Filter4(){ this.s=[new Biquad(),new Biquad()]; this.kind=0; }
+Filter4.prototype.set=function(k,fs,f){ this.kind=k; const q=[0.5411961,1.3065630]; for(let i=0;i<2;i++){ if(k===1) this.s[i].lowpass(fs,f,q[i]); else if(k===2) this.s[i].highpass(fs,f,q[i]); this.s[i].clear(); } };
+Filter4.prototype.run=function(x){ return this.kind?this.s[1].run(this.s[0].run(x)):x; };
+Filter4.prototype.clear=function(){ this.s[0].clear(); this.s[1].clear(); };
+function Filter8(){ this.s=[new Biquad(),new Biquad(),new Biquad(),new Biquad()]; }
+Filter8.prototype.lowpass=function(fs,f){ const q=[0.5097956,0.6013449,0.8999762,2.5629154]; for(let i=0;i<4;i++){ this.s[i].lowpass(fs,f,q[i]); this.s[i].clear(); } };
+Filter8.prototype.run=function(x){ return this.s[3].run(this.s[2].run(this.s[1].run(this.s[0].run(x)))); };
+Filter8.prototype.clear=function(){ for(const b of this.s) b.clear(); };
+
+/* FFT compleja radix 2, datos intercalados re/im */
+function FFT(n){ this.n=n; this.cs=new Float32Array(n); this.rev=new Int32Array(n);
+  for(let i=0;i<n/2;i++){ this.cs[2*i]=Math.cos(2*PI*i/n); this.cs[2*i+1]=-Math.sin(2*PI*i/n); }
+  let bits=0; while((1<<bits)<n) bits++;
+  for(let i=0;i<n;i++){ let r=0; for(let b=0;b<bits;b++) if(i&(1<<b)) r|=1<<(bits-1-b); this.rev[i]=r; } }
+FFT.prototype.run=function(d,inverse){ const n=this.n, cs=this.cs, rev=this.rev;
+  for(let i=0;i<n;i++){ const j=rev[i]; if(j>i){ let t=d[2*i]; d[2*i]=d[2*j]; d[2*j]=t; t=d[2*i+1]; d[2*i+1]=d[2*j+1]; d[2*j+1]=t; } }
+  for(let len=2;len<=n;len<<=1){ const step=n/len, half=len/2;
+    for(let i=0;i<n;i+=len) for(let k=0;k<half;k++){ const wr=cs[2*k*step], wi=inverse?-cs[2*k*step+1]:cs[2*k*step+1];
+      const a=2*(i+k), b=2*(i+k+half); const tr=d[b]*wr-d[b+1]*wi, ti=d[b]*wi+d[b+1]*wr;
+      d[b]=d[a]-tr; d[b+1]=d[a+1]-ti; d[a]+=tr; d[a+1]+=ti; } } };
+
+/* YIN causal con correlación por FFT */
+function Pitch(){ this.pitch=0; this.clarity=0; this.rmsDb=-120; this.gate=0.001; }
+Pitch.prototype.prepare=function(fs,minF,maxF,hop){ this.sr=fs; this.hop=hop;
+  let W=1; while(W<fs/minF+2) W<<=1; this.W=W;
+  this.tauMin=Math.max(2,Math.floor(fs/maxF)); this.tauMax=Math.min(W-1,Math.ceil(fs/minF));
+  this.n=4*W; this.fft=new FFT(this.n); this.fa=new Float32Array(2*this.n); this.fb=new Float32Array(2*this.n);
+  this.hist=new Float32Array(2*W); this.P=new Float64Array(2*W+1); this.cm=new Float32Array(W).fill(1);
+  this.writePos=0; this.counter=0; this.pitch=0; this.clarity=0; };
+Pitch.prototype.setGateDb=function(db){ this.gate=Math.pow(10,db/20); };
+Pitch.prototype.clear=function(){ this.hist.fill(0); this.pitch=this.clarity=0; this.rmsDb=-120; };
+Pitch.prototype.push=function(x){ this.hist[this.writePos]=x; this.writePos=(this.writePos+1)%(2*this.W); if(++this.counter<this.hop) return false; this.counter=0; this.analyse(); return true; };
+Pitch.prototype.analyse=function(){
+  const W=this.W, n=this.n, fa=this.fa, fb=this.fb, P=this.P, cm=this.cm, hist=this.hist, tauMin=this.tauMin, tauMax=this.tauMax;
+  fa.fill(0); P[0]=0; let eRecent=0;
+  for(let i=0;i<2*W;i++){ const v=hist[(this.writePos+i)%(2*W)]; fa[2*i+1]=v; if(i<W) fa[2*i]=v; P[i+1]=P[i]+v*v; if(i>=W) eRecent+=v*v; }
+  const rms=Math.sqrt(eRecent/W); this.rmsDb=rms>1e-6?20*Math.log10(rms):-120;
+  if(rms<this.gate){ this.pitch=0; this.clarity=0; return; }
+  this.fft.run(fa,false);
+  for(let k=0;k<n;k++){ const m=(n-k)&(n-1);
+    const zr=fa[2*k], zi=fa[2*k+1], wr=fa[2*m], wi=-fa[2*m+1];
+    const ar=0.5*(zr+wr), ai=0.5*(zi+wi), br=0.5*(zi-wi), bi=-0.5*(zr-wr);
+    fb[2*k]=ar*br+ai*bi; fb[2*k+1]=ar*bi-ai*br; }
+  this.fft.run(fb,true);
+  const e0=P[W], scale=Math.abs(fb[0])>1e-20?e0/fb[0]:1;
+  let run=0; cm[0]=1;
+  for(let t=1;t<=tauMax;t++){ const et=P[t+W]-P[t]; const d=Math.max(0,e0+et-2*fb[2*t]*scale); run+=d; cm[t]=run>0?d*t/run:1; }
+  let tau=-1;
+  for(let t=tauMin;t<=tauMax;t++) if(cm[t]<0.15){ while(t+1<=tauMax&&cm[t+1]<cm[t]) t++; tau=t; break; }
+  if(tau<0){ tau=tauMin; for(let t=tauMin;t<=tauMax;t++) if(cm[t]<cm[tau]) tau=t; }
+  for(let guard=0;guard<3&&(tau>>1)>=tauMin+1;guard++){ const h=tau>>1; let bh=-1;
+    for(let t=Math.max(tauMin,h-2);t<=Math.min(tauMax-1,h+2);t++) if(bh<0||cm[t]<cm[bh]) bh=t;
+    if(bh>0&&cm[bh]<cm[tau]+0.2&&cm[bh]<0.35) tau=bh; else break; }
+  if(cm[tau]>0.35){ this.pitch=0; this.clarity=0; return; }
+  let tf=tau;
+  if(tau>1&&tau<tauMax){ const s0=cm[tau-1],s1=cm[tau],s2=cm[tau+1],den=s0-2*s1+s2; if(Math.abs(den)>1e-12) tf=tau+0.5*(s0-s2)/den; }
+  if(tau<60){ const mult=Math.ceil(60/tau), c=Math.round(tf*mult); let best=-1;
+    for(let t=c-2;t<=c+2;t++) if(t>1&&t<tauMax&&(best<0||cm[t]<cm[best])) best=t;
+    if(best>1&&best<tauMax){ const s0=cm[best-1],s1=cm[best],s2=cm[best+1],den=s0-2*s1+s2; const tm=best+(Math.abs(den)>1e-12?0.5*(s0-s2)/den:0); if(Math.abs(tm/mult-tf)<0.5) tf=tm/mult; } }
+  this.pitch=this.sr/tf; this.clarity=1-cm[tau]; };
+
+function newReading(){ return {levelDb:-120,note:false,hz:0,midi:0,cents:0,clarity:0,noteNum:0,bass:false,bassHz:0,bassNote:0,
+  chord:false,chordRoot:0,chordType:0,chordBass:-1,chordScore:0,chroma:new Float32Array(12),key:false,keyRoot:0,keyScale:0,keyConf:0,keySeconds:0,
+  keyMinor:0,keyNoThird:false,bassOct:-1,keyChroma:new Float32Array(12),serial:0}; }
+function median5(v,n){ const t=Array.prototype.slice.call(v,0,n).sort(function(a,b){return a-b;}); return t[n>>1]; }
+const KM=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88], Km=[6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
+
+function Engine(){ this.a4=440; this.gateDb=-60; this.gateLin=0.001; this.source=0; this.memory=1;
+  this.aa=new Filter4(); this.aa2=new Filter4(); this.srcF=new Filter4(); this.srcF2=new Filter4(); this.bassLp=new Filter8();
+  this.mainP=new Pitch(); this.bassP=new Pitch(); this.med=new Float32Array(5); this.bmed=new Float32Array(5);
+  this.smooth=new Float32Array(12); this.longC=new Float64Array(12); this.longB=new Float64Array(12); this.bassMidi=new Float64Array(72);
+  this.pf=new Float32Array(96); this.pm=new Float32Array(96); this.pw=new Float32Array(96); this.R=newReading(); }
+const E=Engine.prototype;
+E.prepare=function(hostRate){
+  this.D=Math.max(1,Math.round(hostRate/22050)); this.fs2=hostRate/this.D; this.fs=this.fs2/2;
+  this.aa.set(1,hostRate,Math.min(0.42*this.fs2,9500)); this.aa2.set(1,this.fs2,0.42*this.fs); this.bassLp.lowpass(this.fs,BASS_CUT);
+  this.hop=Math.max(64,Math.round(this.fs/86)); this.applySource(); this.bassP.prepare(this.fs,27,420,2*this.hop);
+  let N=4096; while(N>this.fs*0.45&&N>1024) N>>=1; this.N=N; this.chHop=N/4;
+  this.spec=new FFT(N); this.ring=new Float32Array(N); this.buf=new Float32Array(2*N); this.mag=new Float32Array(N/2);
+  this.win=new Float32Array(N); for(let i=0;i<N;i++) this.win[i]=0.5-0.5*Math.cos(2*PI*i/(N-1));
+  this.setGateDb(this.gateDb); this.reset(); };
+E.setA4=function(a){ this.a4=a<400?400:(a>480?480:a); };
+E.setGateDb=function(db){ this.gateDb=db; this.mainP.setGateDb(db); this.bassP.setGateDb(db-6); this.gateLin=Math.pow(10,db/20); };
+E.setSource=function(s){ s=s<0?0:(s>2?2:s); if(s!==this.source){ this.source=s; if(this.fs) this.applySource(); } };
+E.setMemory=function(m){ this.memory=m<0?0:(m>2?2:m); };
+E.reset=function(){ this.aa.clear(); this.aa2.clear(); this.bassLp.clear(); this.srcF.clear(); this.srcF2.clear(); this.decim2=0; this.mainP.clear(); this.bassP.clear();
+  this.ring.fill(0); this.ringPos=0; this.chCount=0; this.decim=0; this.smooth.fill(0); this.curChord=-1; this.pendChord=-1; this.pendCount=0;
+  this.medN=0; this.medPos=0; this.bassMedN=0; this.bassMedPos=0; this.held=0; this.bassHeld=0; this.R=newReading(); this.resetKey(); };
+E.resetKey=function(){ this.longC.fill(0); this.longB.fill(0); this.bassMidi.fill(0); this.keySec=0; const R=this.R; R.key=false; R.keySeconds=0; R.bassOct=-1; R.keyChroma.fill(0); this.curKey=-1; };
+E.applySource=function(){ const fs=this.fs, fs2=this.fs2;
+  if(this.source===2){ this.srcF.set(2,fs2,180); this.srcF2.set(2,fs,180); } else { this.srcF.set(0,fs2,1000); this.srcF2.set(0,fs,1000); }
+  if(this.source===1) this.mainP.prepare(fs,27,420,2*this.hop); else this.mainP.prepare(fs2,this.source===2?110:27,Math.min(4200,0.4*fs2),4*this.hop);
+  this.mainP.setGateDb(this.gateDb); this.medN=0; };
+E.toMidi=function(hz){ return 69+12*Math.log2(hz/this.a4); };
+E.process=function(L,Rr,n){
+  for(let i=0;i<n;i++){
+    let x=0.5*(L[i]+(Rr?Rr[i]:L[i])); x=this.aa.run(x);
+    if(++this.decim<this.D) continue; this.decim=0;
+    const m2=this.srcF.run(x); let fresh=false;
+    if(this.source!==1&&this.mainP.push(m2)){ this.onMainPitch(); fresh=true; }
+    x=this.aa2.run(x);
+    if(++this.decim2<2) continue; this.decim2=0;
+    const b=this.bassLp.run(x); const m=this.source===1?b:this.srcF2.run(x);
+    if(this.source===1&&this.mainP.push(b)){ this.onMainPitch(); fresh=true; }
+    if(this.source!==1&&this.bassP.push(b)) this.onBassPitch(this.bassP);
+    if(this.source===1&&fresh) this.onBassPitch(this.mainP);
+    this.ring[this.ringPos]=m; this.ringPos=(this.ringPos+1)%this.N;
+    if(++this.chCount>=this.chHop){ this.chCount=0; this.onChromaFrame(); }
+  } this.R.serial++; };
+E.reading=function(){ return this.R; };
+E.onMainPitch=function(){ const R=this.R, p=this.mainP; R.levelDb=p.rmsDb;
+  if(p.pitch>0){ this.med[this.medPos]=this.toMidi(p.pitch); this.medPos=(this.medPos+1)%5; if(this.medN<5) this.medN++;
+    const m=median5(this.med,this.medN);
+    if(R.note&&Math.abs(m-R.midi)<0.5) R.midi+=0.35*(m-R.midi); else R.midi=m;
+    R.note=true; R.hz=this.a4*Math.pow(2,(R.midi-69)/12); R.noteNum=Math.round(R.midi); R.cents=100*(R.midi-R.noteNum); R.clarity=p.clarity; this.held=0;
+  } else if(++this.held>Math.floor(this.fs*0.25/(2*this.hop))){ R.note=false; this.medN=0; } };
+E.onBassPitch=function(p){ const R=this.R;
+  if(p.pitch>0&&p.clarity>0.6){ this.bmed[this.bassMedPos]=this.toMidi(p.pitch); this.bassMedPos=(this.bassMedPos+1)%5; if(this.bassMedN<5) this.bassMedN++;
+    const m=median5(this.bmed,this.bassMedN);
+    R.bass=true; R.bassNote=Math.round(m); R.bassHz=this.a4*Math.pow(2,(m-69)/12); this.bassHeld=0;
+    const dt=2*this.hop/this.fs, pc=((R.bassNote%12)+12)%12;
+    this.longB[pc]+=dt*p.clarity; if(R.bassNote>=12&&R.bassNote<72) this.bassMidi[R.bassNote]+=dt;
+  } else if(++this.bassHeld>Math.floor(this.fs*0.2/(2*this.hop))){ R.bass=false; this.bassMedN=0; } };
+E.onChromaFrame=function(){ const R=this.R, N=this.N, dt=this.chHop/this.fs;
+  let e=0; for(let i=0;i<N;i++){ const v=this.ring[(this.ringPos+i)%N]; e+=v*v; }
+  const rms=Math.sqrt(e/N); const c=new Float32Array(12), ck=new Float32Array(12);
+  let live=rms>this.gateLin*0.7;
+  if(live&&this.source!==1) live=this.spectrumChroma(c,ck);
+  if(this.source===1){ live=R.bass; if(live){ const pc=((R.bassNote%12)+12)%12; c[pc]=ck[pc]=1; } }
+  const a=1-Math.exp(-dt/0.35);
+  for(let k=0;k<12;k++) this.smooth[k]+=a*((live?c[k]:0)-this.smooth[k]);
+  let mx=0; for(let k=0;k<12;k++) mx=Math.max(mx,this.smooth[k]);
+  for(let k=0;k<12;k++) R.chroma[k]=mx>1e-6?this.smooth[k]/mx:0;
+  this.detectChord(live||mx>0.15);
+  const tau=this.memory===0?8:(this.memory===1?30:0);
+  if(tau>0){ const k=Math.exp(-dt/tau); for(let i=0;i<12;i++){ this.longC[i]*=k; this.longB[i]*=k; } for(let i=12;i<72;i++) this.bassMidi[i]*=k; }
+  if(live){ for(let i=0;i<12;i++) this.longC[i]+=ck[i]*dt; this.keySec+=dt; }
+  this.detectKey(); R.keySeconds=this.keySec; };
+E.spectrumChroma=function(c,ck){ const N=this.N, buf=this.buf, mag=this.mag, fs=this.fs;
+  for(let i=0;i<N;i++){ buf[2*i]=this.ring[(this.ringPos+i)%N]*this.win[i]; buf[2*i+1]=0; }
+  this.spec.run(buf,false);
+  const half=N/2; let mx=0;
+  for(let k=0;k<half;k++){ const re=buf[2*k], im=buf[2*k+1]; mag[k]=Math.sqrt(re*re+im*im); if(mag[k]>mx) mx=mag[k]; }
+  if(mx<=1e-9) return false;
+  const fLo=this.source===2?170:55, fHi=this.source===2?3200:2600;
+  const k0=Math.max(2,Math.floor(fLo*N/fs)), k1=Math.min(half-2,Math.floor(fHi*N/fs)), thr=mx*0.02;
+  const pf=this.pf, pm=this.pm, pw=this.pw; let np=0;
+  for(let k=k0;k<=k1&&np<96;k++){ const m=mag[k]; if(m<thr||m<mag[k-1]||m<mag[k+1]) continue;
+    const l0=Math.log(mag[k-1]+1e-12), l1=Math.log(m), l2=Math.log(mag[k+1]+1e-12), den=l0-2*l1+l2, off=Math.abs(den)>1e-9?0.5*(l0-l2)/den:0;
+    pf[np]=(k+off)*fs/N; pm[np]=m; np++; }
+  for(let j=0;j<np;j++){ let expect=0;
+    for(let i=0;i<j;i++) for(const h of [3,5,6,7]){ const r=pf[j]/(pf[i]*h); if(r>0.985&&r<1.015) expect+=pm[i]*0.4/h; }
+    pw[j]=pm[j]>0?Math.max(0,pm[j]-expect)/pm[j]:0; }
+  let tot=0, totK=0;
+  for(let j=0;j<np;j++){ const f=pf[j], mi=this.toMidi(f), r=Math.round(mi), dev=Math.abs(mi-r); if(dev>0.4) continue;
+    const w=pw[j]*Math.sqrt(pm[j])*(1-dev)/(1+f/900), pc=((r%12)+12)%12;
+    c[pc]+=w; tot+=w; if(f>=100){ ck[pc]+=w; totK+=w; } }
+  if(tot<=0) return false;
+  for(let k=0;k<12;k++){ c[k]/=tot; ck[k]=totK>0?ck[k]/totK:0; }
+  return true; };
+E.detectChord=function(any){ const R=this.R;
+  if(!any){ R.chord=false; this.curChord=-1; return; }
+  let norm=0; for(let k=0;k<12;k++) norm+=R.chroma[k]*R.chroma[k]; norm=Math.sqrt(norm); if(norm<1e-6){ R.chord=false; return; }
+  const bassPc=R.bass?((R.bassNote%12)+12)%12:-1; let best=-1, curScore=-1, bi=-1;
+  for(let t=0;t<NCHORDS;t++){ const T=CHORD_TONES[t], cnt=T.length;
+    for(let r=0;r<12;r++){ let dot=0; for(let i=0;i<cnt;i++) dot+=R.chroma[(r+T[i])%12]*(i===0?1.1:1);
+      let s=dot/(norm*Math.sqrt(cnt+0.21)); if(t===10) s-=0.04;
+      if(bassPc===r) s+=0.06; else if(bassPc>=0){ let tone=false; for(let i=0;i<cnt;i++) if((r+T[i])%12===bassPc) tone=true; if(!tone) s-=0.05; }
+      const id=t*12+r; if(id===this.curChord) curScore=s; if(s>best){ best=s; bi=id; } } }
+  if(best<0.62){ if(best<0.5){ R.chord=false; this.curChord=-1; } return; }
+  if(this.curChord<0||bi===this.curChord){ this.curChord=bi; this.pendCount=0; }
+  else if(best>curScore+0.03){ if(bi===this.pendChord){ if(++this.pendCount>=2){ this.curChord=bi; this.pendCount=0; } } else { this.pendChord=bi; this.pendCount=1; } }
+  R.chord=true; R.chordType=Math.floor(this.curChord/12); R.chordRoot=this.curChord%12; R.chordScore=best; R.chordBass=-1;
+  if(bassPc>=0&&bassPc!==R.chordRoot){ const T=CHORD_TONES[R.chordType]; for(let i=0;i<T.length;i++) if((R.chordRoot+T[i])%12===bassPc) R.chordBass=bassPc; } };
+E.detectKey=function(){ const R=this.R, h=new Float64Array(12); let sc=0, sb=0;
+  for(let i=0;i<12;i++){ sc+=this.longC[i]; sb+=this.longB[i]; }
+  for(let i=0;i<12;i++){ const c=sc>0?this.longC[i]/sc:0, b=sb>0?this.longB[i]/sb:0; h[i]=this.source===1?b:c+0.6*b; }
+  let mx=0; for(let i=0;i<12;i++) mx=Math.max(mx,h[i]);
+  for(let i=0;i<12;i++) R.keyChroma[i]=mx>0?h[i]/mx:0;
+  if(this.keySec<2||mx<=0){ R.key=false; return; }
+  let bassTop=-1, bt=0; for(let i=0;i<12;i++) if(this.longB[i]>bt){ bt=this.longB[i]; bassTop=i; }
+  let best=-2, second=-2, bk=0;
+  for(let mode=0;mode<2;mode++) for(let r=0;r<12;r++){ const K=mode?Km:KM; let mh=0, mk=0; for(let i=0;i<12;i++){ mh+=h[(r+i)%12]; mk+=K[i]; } mh/=12; mk/=12;
+    let num=0, dh=0, dk=0; for(let i=0;i<12;i++){ const a=h[(r+i)%12]-mh, b=K[i]-mk; num+=a*b; dh+=a*a; dk+=b*b; }
+    let corr=dh>0?num/Math.sqrt(dh*dk):0; if(r===bassTop&&sb>0) corr+=0.08; const id=mode*12+r; if(id===this.curKey) corr+=0.02;
+    if(corr>best){ second=best; best=corr; bk=id; } else if(corr>second) second=corr; }
+  if(best<0.35){ R.key=false; return; }
+  const root=bk%12; const v=new Float64Array(12); let vm=0;
+  for(let i=0;i<12;i++){ v[i]=this.source===1?(sb>0?this.longB[i]/sb:0):(sc>0?this.longC[i]/sc:0); vm=Math.max(vm,v[i]); }
+  const d=new Float64Array(12); for(let i=0;i<12;i++) d[i]=vm>0?v[(root+i)%12]/vm:0;
+  let minor=bk>=12; if(d[3]>d[4]*1.25&&d[3]>0.1) minor=true; else if(d[4]>d[3]*1.25&&d[4]>0.1) minor=false;
+  R.keyNoThird=d[3]<0.1&&d[4]<0.1; if(R.keyNoThird) minor=true;
+  this.curKey=(minor?12:0)+root;
+  const t=0.22; let s=0;
+  if(minor){ if(d[1]>t&&d[1]>d[2]) s=8; else if(d[11]>t&&d[11]>d[10]) s=7; else if(d[9]>t&&d[9]>d[8]) s=2; else if(d[8]>0.3||d[2]>0.3) s=1; else if(d[6]>t*0.8) s=3; else s=0; }
+  else { if(d[3]>t&&d[10]>t) s=3; else if(d[10]>t&&d[10]>d[11]) s=6; else if(d[5]>t||d[11]>t) s=5; else s=4; }
+  R.key=true; R.keyRoot=root; R.keyScale=s; R.keyMinor=minor?1:0;
+  R.keyConf=Math.max(0,Math.min(1,(best-second)*6+Math.min(1,this.keySec/20)*0.4));
+  let bw=0, bn=-1; for(let m=12;m<72;m++) if((m%12)===root&&this.bassMidi[m]>bw){ bw=this.bassMidi[m]; bn=m; }
+  if(bn<0){ let tot=0, acc=0; for(let m=12;m<72;m++) tot+=this.bassMidi[m]; if(tot>0) for(let m=12;m<72;m++){ acc+=this.bassMidi[m]; if(acc>=tot/2){ bn=m-((m-root)%12+12)%12; break; } } }
+  R.bassOct=bn<0?-1:Math.max(0,Math.min(3,Math.floor((bn-root)/12)-1)); };
+
+/* Escala para BassHead: el mismo texto que la versión de la MPC (tunerhead-escala.txt) y, en el navegador, en localStorage
+   (las apps de sampledhead-dot.github.io comparten origen) y por BroadcastChannel */
+const SHARE_KEY='sh.tunerhead.escala';
+function scaleText(r){ return 'tunerhead 1\nraiz '+r.keyRoot+'\nescala '+r.keyScale+'\noctava '+r.bassOct+'\nnombre '+NOTE_NAMES[r.keyRoot]+' '+SCALE_NAMES[r.keyScale]+'\n'; }
+function shareScale(r){ const o={v:1,root:r.keyRoot,scale:r.keyScale,octave:r.bassOct,name:NOTE_NAMES[r.keyRoot]+' '+SCALE_NAMES[r.keyScale],at:Date.now()};
+  try{ localStorage.setItem(SHARE_KEY,JSON.stringify(o)); }catch(e){}
+  try{ const bc=new BroadcastChannel('sh-tunerhead'); bc.postMessage(o); bc.close(); }catch(e){}
+  return o; }
+return {Engine:Engine,NOTE_NAMES:NOTE_NAMES,NOTE_NAMES_ES:NOTE_NAMES_ES,SCALE_NAMES:SCALE_NAMES,SCALE_NAMES_EN:SCALE_NAMES_EN,SCALE_STEPS:SCALE_STEPS,
+  inScale:inScale,CHORD_SUFFIX:CHORD_SUFFIX,CHORD_TONES:CHORD_TONES,chordName:chordName,scaleText:scaleText,shareScale:shareScale,SHARE_KEY:SHARE_KEY};
+})();
+</script>
+<script>
+/* ===== ESCALA (TunerHead): el motor de la MPC y el VST traducido a JavaScript; nota, bajo, acorde y escala para BassHead ===== */
+const KS={eng:null,fs:0,live:true,fileR:null,fileName:'',busy:false,lastFile:null,
+  ensure:function(){ const fs=Eng.fs||48000; if(!this.eng||this.fs!==fs){ this.eng=new THE.Engine(); this.eng.prepare(fs); this.fs=fs; this.cfg(); } return this.eng; },
+  cfg:function(){ if(!this.eng) return; this.eng.setSource(S.kSrc); this.eng.setMemory(S.kMem); this.eng.setA4(S.a4); this.eng.setGateDb(S.gate-8); },
+  feed:function(x){ this.ensure().process(x,null,x.length); }
+};
+function kCopy(r){ return Object.assign({},r,{chroma:Array.from(r.chroma),keyChroma:Array.from(r.keyChroma)}); }
+function kReading(){ return KS.live?(KS.eng?KS.eng.reading():null):KS.fileR; }
+function kScaleName(i){ return (LANG==='en'?THE.SCALE_NAMES_EN:THE.SCALE_NAMES)[i]; }
+function kPc(pc){ return TH.pcName(pc,nmOpts(null)); }
+function kNote(m){ return TH.noteName(m,nmOpts(null),true); }
+function renderKeyView(){
+  const v=$('#vKey'); if(!v) return; const live=KS.live;
+  const seg=function(act,cur,opts){ return '<div class="seg sm grow">'+opts.map(function(o){ return '<button data-act="'+act+'" data-v="'+o[0]+'" class="'+(cur===o[0]?'on':'')+'">'+esc(t(o[1]))+'</button>'; }).join('')+'</div>'; };
+  let h='<div><div class="card rule"><div class="seg"><button data-act="kmode" data-v="live" class="'+(live?'on':'')+'">🎙 '+esc(t('kLive'))+'</button><button data-act="kmode" data-v="file" class="'+(live?'':'on')+'">📁 '+esc(t('kFile'))+'</button></div></div>';
+  h+=live?'<div class="card micHost"></div>':'<div class="card rule"><p class="mu sm" style="margin:0 0 10px">'+esc(t('kFileHint'))+'</p><button class="btn pri" style="width:100%" data-act="kpick">📁 '+esc(t('pickFile'))+'</button><input type="file" id="kFileIn" accept="audio/*,video/*" class="hide"><div class="prog hide" id="kProg" style="margin-top:10px"><i></i></div><div class="stat" id="kStat">'+esc(KS.fileName||'')+'</div></div>';
+  h+='<div class="card rule"><div class="row" style="margin-bottom:8px"><span class="mu sm" style="min-width:70px">'+esc(t('kListen'))+'</span>'+seg('ksrc',S.kSrc,[[0,'kAll'],[1,'kBass'],[2,'kNoBass']])+'</div>'
+   +(live?'<div class="row"><span class="mu sm" style="min-width:70px">'+esc(t('kMem'))+'</span>'+seg('kmem',S.kMem,[[0,'kShort'],[1,'kMid'],[2,'kLong']])+'</div>':'')+'</div>';
+  h+='<div class="card rule"><div class="h">'+esc(t('kTab'))+'</div><div class="kBig"><span class="kRoot idle" id="kRoot">—</span><span class="kScale" id="kScale"></span></div>'
+   +'<div class="row" style="margin:6px 0"><span class="mu sm">'+esc(t('kSure'))+'</span><div class="bar grow" style="margin:0"><i id="kConf"></i></div><span class="mu sm" id="kSecs"></span></div>'
+   +'<div class="mu sm" id="kInfo">'+esc(t('kWait'))+'</div>'
+   +'<div class="kBars" id="kBars">'+Array.from({length:12},function(){ return '<div><i></i></div>'; }).join('')+'</div><div class="kLab" id="kLab"></div>'
+   +'<div class="row w" style="margin-top:12px;gap:6px"><button class="btn pri" data-act="ksend">🎸 '+esc(t('kSend'))+'</button><button class="btn sm" data-act="ktxt">⬇ '+esc(t('kTxt'))+'</button>'
+   +(live?'<button class="btn sm" data-act="krestart">↺ '+esc(t('kRestart'))+'</button>':'')+'<button class="btn sm" data-act="kopen">'+esc(t('kOpenBH'))+' ↗</button></div></div></div>';
+  h+='<div>'+(live?'<div class="card"><div class="kNow"><div><small>'+esc(t('kNote'))+'</small><b id="kNowNote">—</b><small id="kNowCents">&nbsp;</small></div><div><small>'+esc(t('kBassNow'))+'</small><b id="kNowBass">—</b><small>&nbsp;</small></div><div style="grid-column:1/3"><small>'+esc(t('kChord'))+'</small><b id="kNowChord">—</b></div></div></div>':'')
+   +'<div class="card"><p class="mu sm" style="margin:0 0 6px">'+esc(t('kSame'))+'</p><p class="mu sm" style="margin:0">'+esc(t('kTxtHint'))+'</p></div></div>';
+  v.innerHTML=h; v.classList.add('grid');
+  renderMic(); keyFrame(true);
+}
+function keyFrame(force){
+  if(S.tab!=='key'&&!force) return;
+  const r=kReading(); const root=$('#kRoot'); if(!root) return;
+  if(KS.live&&Eng.on&&r) setLevel(r.levelDb);
+  const k=r&&r.key;
+  root.textContent=k?kPc(r.keyRoot):'—'; root.className='kRoot'+(k?'':' idle');
+  $('#kScale').textContent=k?kScaleName(r.keyScale):'';
+  $('#kConf').style.width=((k?r.keyConf:0)*100).toFixed(0)+'%';
+  $('#kSecs').textContent=r?t('kSecs').replace('{s}',Math.round(r.keySeconds)):'';
+  $('#kInfo').textContent=!k?(KS.live&&!Eng.on?t('micOn')+' ↑':t('kWait')):(r.keyNoThird?t('kNoThird'):(r.bassOct>=0?t('kOct').replace('{o}',r.bassOct):' '));
+  const bars=$$('#kBars i');
+  for(let i=0;i<12;i++){ const v=r?Math.max(0,Math.min(1,r.keyChroma[i])):0; const inS=k&&THE.inScale(r.keyScale,(i-r.keyRoot+12)%12);
+    bars[i].style.height=(v*100).toFixed(0)+'%'; bars[i].className=inS?(i===r.keyRoot?'rt':'in'):''; }
+  $('#kLab').innerHTML=Array.from({length:12},function(_,i){ const inS=k&&THE.inScale(r.keyScale,(i-r.keyRoot+12)%12); return inS?'<b>'+esc(kPc(i))+'</b>':'<span>'+esc(kPc(i))+'</span>'; }).join('');
+  const nn=$('#kNowNote'); if(nn&&r){ nn.textContent=r.note?kNote(r.noteNum):'—'; $('#kNowCents').textContent=r.note?((r.cents>=0?'+':'')+r.cents.toFixed(0)+' ¢ · '+fmtHz(r.hz)+' Hz'):' ';
+    $('#kNowBass').textContent=r.bass?kNote(r.bassNote):'—';
+    $('#kNowChord').textContent=r.chord?(kPc(r.chordRoot)+THE.CHORD_SUFFIX[r.chordType]+(r.chordBass>=0?'/'+kPc(r.chordBass):'')):'—'; }
+}
+async function kAnalyze(file){
+  if(KS.busy) return; KS.busy=true; KS.lastFile=file; KS.fileName=file.name; RPT.ctx.file={name:file.name,size:file.size,type:file.type}; RPT.step('escala: archivo');
+  const pr=$('#kProg'), st=$('#kStat'); const prog=function(p,txt){ if(pr){ pr.classList.remove('hide'); pr.firstChild.style.width=(p*100).toFixed(0)+'%'; } if(st) st.textContent=txt; };
+  try{
+    prog(0,t('kAnalyzing'));
+    const ab=await file.arrayBuffer(); const ctx=Eng.ensureCtx(); const buf=await ctx.decodeAudioData(ab);
+    const n=buf.length, ch=buf.numberOfChannels, L=buf.getChannelData(0), R=ch>1?buf.getChannelData(1):null;
+    const e=new THE.Engine(); e.prepare(buf.sampleRate); e.setSource(S.kSrc); e.setMemory(2); e.setA4(S.a4); e.setGateDb(S.gate-8);
+    const step=buf.sampleRate*2;
+    for(let pos=0;pos<n;pos+=step){ const m=Math.min(step,n-pos); e.process(L.subarray(pos,pos+m),R?R.subarray(pos,pos+m):null,m); prog(pos/n,t('kAnalyzing')+' '+Math.round(pos/n*100)+'%'); await new Promise(function(r){ setTimeout(r,0); }); }
+    KS.fileR=kCopy(e.reading()); prog(1,file.name+' · '+fmtT(buf.duration));
+  }catch(err){ RPT.err(err,'escala: analizar archivo'); prog(0,t('micErr').replace(/:.*/,'')+': '+(err.message||err)); }
+  KS.busy=false; keyFrame(true);
+}
+Object.assign(ACT,{
+  kmode:function(a){ KS.live=a.dataset.v==='live'; renderKeyView(); },
+  ksrc:function(a){ S.kSrc=+a.dataset.v; save(); KS.cfg(); renderKeyView(); if(!KS.live&&KS.lastFile) kAnalyze(KS.lastFile); },
+  kmem:function(a){ S.kMem=+a.dataset.v; save(); KS.cfg(); renderKeyView(); },
+  krestart:function(){ if(KS.eng) KS.eng.resetKey(); keyFrame(true); },
+  kpick:function(){ $('#kFileIn').click(); },
+  ksend:function(){ const r=kReading(); if(!r||!r.key){ toast(t('kNoKey')); return; } const o=THE.shareScale(r); toast(t('kSent').replace('{n}',kPc(r.keyRoot)+' '+kScaleName(r.keyScale))); RPT.step('escala enviada a BassHead: '+o.name); },
+  ktxt:function(){ const r=kReading(); if(!r||!r.key){ toast(t('kNoKey')); return; } dl(new Blob([THE.scaleText(r)],{type:'text/plain'}),'tunerhead-escala.txt'); },
+  kopen:function(){ const u=/^https?:/.test(location.protocol)&&/github\.io$/.test(location.hostname)?location.origin+'/SH-apps/basshead/':'https://sampledhead-dot.github.io/SH-apps/basshead/'; window.open(u,'_blank'); }
+});
+document.addEventListener('change',function(e){ if(e.target.id==='kFileIn'&&e.target.files[0]){ const f=e.target.files[0]; e.target.value=''; kAnalyze(f); } });
 </script>
 <script src="sh-core.js"></script>
 <script>/* 1.03: conexión con todas las apps (sh-core): recibe una pista (por ejemplo el bajo del Extractor) y la analiza en Acordes */

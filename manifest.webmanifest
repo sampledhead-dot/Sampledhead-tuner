@@ -1,8 +1,8 @@
 {
  "id": "sampledhead-tuner",
- "name": "SampledHead Tuner",
- "short_name": "Tuner",
- "description": "Afinador de precisión y detector de acordes y escalas · Precision tuner and chord & scale detector",
+ "name": "TunerHead",
+ "short_name": "TunerHead",
+ "description": "Afinador y detector de nota, acorde y escala (la misma app que el plugin TunerHead para la MPC y el VST) · Tuner, chord and key detector",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

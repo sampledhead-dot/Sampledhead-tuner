@@ -1,30 +1,36 @@
-SampledHead Tuner — plugin VST3 / AU / Standalone
-=================================================
+TunerHead (antes SampledHead Tuner) — plugin VST3 / AU / Standalone
+====================================================================
+Afinador y detector de nota, acorde y escala. Es la misma app que TunerHead web, la de escritorio y Android, y los
+plugins TunerHead para la MPC Sample (Melodee y firmware de Akai): el mismo motor.
 
 INSTALAR
-- Windows: copia la carpeta  VST3/SampledHead Tuner.vst3  a
+- Windows: copia la carpeta  VST3/TunerHead.vst3  a
       C:\Program Files\Common Files\VST3\
-  La app independiente (sin DAW) es  Standalone/SampledHead Tuner.exe
+  La app independiente (sin DAW) es  Standalone/TunerHead.exe
   Si Windows avisa («Windows protegió su PC»): Más información → Ejecutar de todas formas.
-- Mac: copia  VST3/SampledHead Tuner.vst3  a  /Library/Audio/Plug-Ins/VST3/
-       y  AU/SampledHead Tuner.component  a  /Library/Audio/Plug-Ins/Components/
-  La app independiente es  Standalone/SampledHead Tuner.app
+- Mac: copia  VST3/TunerHead.vst3  a  /Library/Audio/Plug-Ins/VST3/
+       y  AU/TunerHead.component  a  /Library/Audio/Plug-Ins/Components/
+  La app independiente es  Standalone/TunerHead.app
   Si macOS dice que está dañado o no se abre, en Terminal:
-      xattr -cr "/Library/Audio/Plug-Ins/VST3/SampledHead Tuner.vst3"
-      xattr -cr "/Library/Audio/Plug-Ins/Components/SampledHead Tuner.component"
+      xattr -cr "/Library/Audio/Plug-Ins/VST3/TunerHead.vst3"
+      xattr -cr "/Library/Audio/Plug-Ins/Components/TunerHead.component"
 Abre de nuevo el DAW para que lo detecte.
+Si tenías SampledHead Tuner: puedes borrar «SampledHead Tuner.vst3» (y .component). Los proyectos guardados con él
+abren con TunerHead (tiene la misma identidad para el DAW).
 
-USAR
-1. Pon el plugin al principio de la cadena de la pista donde entra tu instrumento.
-2. Elige instrumento (Guitarra, Bajo, Ukelele, Banjo o Cromático), afinación y capo.
-3. Toca una cuerda: verás la nota, los cents y la aguja. En verde = afinada (tolerancia ajustable).
-   «Sube (tensa)» / «Baja (afloja)» te dice hacia dónde girar la clavija.
-4. Auto elige la cuerda más cercana; en Manual (o pulsando una cuerda) se fija una.
-5. «Tono de referencia» hace sonar la nota de la cuerda elegida. «Silenciar salida» corta el sonido de la pista.
-6. La 440 Hz se puede cambiar (415–466). Nombres de nota: C D E o Do Re Mi; alteraciones ♯ o ♭.
+MODOS (botones de arriba)
+- Afinador: instrumento (Guitarra, Bajo, Ukelele, Banjo o Cromático), afinación y capo; la aguja y los cents.
+  En verde = afinada. «Tono de referencia» hace sonar la cuerda; «Silenciar salida» corta el sonido de la pista.
+- Nota: la nota en grande, con los cents, los Hz y la nota del bajo.
+- Acorde: el acorde (con inversiones, p. ej. C/E) y las 12 notas que suenan.
+- Escala: la raíz y la escala, con las escalas de BassHead, lo segura que está y la octava para BassHead.
+  «Guardar para BassHead» la deja en Documentos/SampledHead/tunerhead-escala.txt y BassHead (VST) la toma con
+  «Tomar escala de TunerHead». «Empezar de nuevo» borra lo escuchado.
+- Escucha: Todo, Solo bajo (lo grave: la nota del bajo aunque suene con más cosas) o Sin bajo.
+La 440 Hz se puede cambiar (415–466). Nombres de nota: C D E o Do Re Mi; alteraciones ♯ o ♭.
 
 PROBLEMAS
-«Guardar informe (.txt)» crea un informe en Documentos/SampledHead Tuner/ para enviarlo.
+«Guardar informe (.txt)» crea un informe en Documentos/TunerHead/ para enviarlo.
 
 ACTUALIZACIONES
 Al abrir la ventana del plugin, como mucho una vez al día, se comprueba en GitHub si hay una versión nueva.

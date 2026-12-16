@@ -123,6 +123,77 @@ void NeedleMeter::paint (juce::Graphics& g)
 }
 
 //==============================================================================
+static juce::String thNote (int pc, int names) { pc = ((pc % 12) + 12) % 12; return names ? juce::String (th::NOTE_NAMES_ES[pc]).toLowerCase().replaceSection (0, 1, juce::String (th::NOTE_NAMES_ES[pc]).substring (0, 1)) : juce::String (th::NOTE_NAMES[pc]); }
+void ReadingView::paint (juce::Graphics& g)
+{
+    auto b = getLocalBounds().toFloat();
+    g.setColour (tcol::panel); g.fillRoundedRectangle (b, 14.0f);
+    g.setColour (tcol::line); g.drawRoundedRectangle (b.reduced (0.5f), 14.0f, 1.0f);
+    const juce::Colour acc = mode == 2 ? tcol::purple : (mode == 3 ? tcol::warn : tcol::teal);
+    g.setColour (acc); g.fillRoundedRectangle (0.0f, 8.0f, 3.0f, b.getHeight() - 16.0f, 1.5f);
+    auto area = getLocalBounds().reduced (24, 16);
+    g.setColour (tcol::muted); g.setFont (juce::FontOptions (13.0f, juce::Font::bold));
+    const char* titles[] = { "", "NOTA", "ACORDE", "ESCALA (LAS DE BASSHEAD)" };
+    g.drawText (juce::String (titles[juce::jlimit (0, 3, mode)]) + u8 ("  ·  escucha: ") + listen.toLowerCase(), area.removeFromTop (20), juce::Justification::centredLeft);
+    juce::String big = "-", sub, sub2;
+    const float* bars = R.chroma; bool scaleBars = false;
+    if (mode == 1)
+    {
+        if (R.note) { big = thNote (R.noteNum, names) + juce::String (R.noteNum / 12 - 1); sub = juce::String (R.cents >= 0 ? "+" : "") + juce::String (juce::roundToInt (R.cents)) + " cents  ·  " + juce::String (R.hz, 1) + " Hz"; }
+        if (R.bass) sub2 = "Bajo: " + thNote (R.bassNote, names) + juce::String (R.bassNote / 12 - 1);
+    }
+    else if (mode == 2)
+    {
+        if (R.chord) big = thNote (R.chordRoot, names) + th::CHORD_SUFFIX[R.chordType] + (R.chordBass >= 0 ? "/" + thNote (R.chordBass, names) : juce::String());
+        if (R.bass) sub = "Bajo: " + thNote (R.bassNote, names) + juce::String (R.bassNote / 12 - 1);
+    }
+    else
+    {
+        bars = R.keyChroma; scaleBars = true;
+        if (R.key)
+        {
+            big = thNote (R.keyRoot, names); sub = juce::String (u8 (th::SCALE_NAMES[R.keyScale])).replace ("pentatonica", u8 ("pentatónica")).replace ("armonica", u8 ("armónica")).replace ("Dorica", u8 ("Dórica"));
+            sub2 = R.keyNoThird ? juce::String (u8 ("No suena ninguna tercera: mayor o menor es una suposición."))
+                                : (R.bassOct >= 0 ? "Octava para BassHead: " + juce::String (R.bassOct) : juce::String());
+        }
+        else sub = u8 ("Escuchando… ") + juce::String (juce::roundToInt (R.keySeconds)) + " s";
+    }
+    auto top = area.removeFromTop (150);
+    g.setColour (big == "-" ? tcol::muted : acc); g.setFont (juce::FontOptions (mode == 2 ? 96.0f : 110.0f, juce::Font::bold));
+    auto bigR = top.removeFromLeft (mode == 3 ? 150 : 330);
+    g.drawFittedText (big, bigR, juce::Justification::centredLeft, 1, 0.5f);
+    g.setColour (tcol::text); g.setFont (juce::FontOptions (mode == 3 ? 30.0f : 20.0f, juce::Font::bold));
+    g.drawFittedText (sub, top.removeFromTop (top.getHeight() / 2 + 20).withTrimmedTop (30), juce::Justification::centredLeft, 2);
+    g.setColour (tcol::muted); g.setFont (juce::FontOptions (14.0f));
+    g.drawFittedText (sub2, top, juce::Justification::topLeft, 2);
+    if (mode == 3 && R.key)
+    {   // seguridad
+        auto cr = area.removeFromTop (26).toFloat();
+        g.setColour (tcol::muted); g.setFont (juce::FontOptions (13.0f)); g.drawText ("Seguridad", cr.removeFromLeft (80), juce::Justification::centredLeft);
+        auto bar = cr.removeFromLeft (220).withSizeKeepingCentre (220, 6);
+        g.setColour (tcol::panel2); g.fillRoundedRectangle (bar, 3.0f);
+        g.setColour (R.keyConf > 0.6f ? tcol::teal : tcol::warn); g.fillRoundedRectangle (bar.withWidth (bar.getWidth() * R.keyConf), 3.0f);
+        g.setColour (tcol::muted); g.drawText ("  " + juce::String (juce::roundToInt (R.keySeconds)) + u8 (" s de música"), cr, juce::Justification::centredLeft);
+    }
+    // las 12 notas
+    area.removeFromTop (10);
+    auto lab = area.removeFromBottom (20);
+    const float cw = area.getWidth() / 12.0f;
+    for (int k = 0; k < 12; ++k)
+    {
+        auto c = juce::Rectangle<float> (area.getX() + k * cw + 3, (float) area.getY(), cw - 6, (float) area.getHeight());
+        g.setColour (tcol::panel2); g.fillRoundedRectangle (c, 4.0f);
+        bool in = false; juce::Colour col = juce::Colour (0xff3b4660);
+        if (scaleBars && R.key && th::inScale (R.keyScale, (k - R.keyRoot + 12) % 12)) { in = true; col = k == R.keyRoot ? tcol::warn : tcol::teal; }
+        if (! scaleBars && R.chord) { int cnt = 0; while (cnt < 5 && th::CHORD_TONES[R.chordType][cnt] >= 0) { if ((R.chordRoot + th::CHORD_TONES[R.chordType][cnt]) % 12 == k) in = true; ++cnt; } if (in) col = tcol::purple; }
+        const float v = juce::jlimit (0.0f, 1.0f, bars[k]);
+        g.setColour (col); g.fillRoundedRectangle (c.withTop (c.getBottom() - c.getHeight() * v), 4.0f);
+        g.setColour (in ? tcol::text : tcol::muted); g.setFont (juce::FontOptions (12.0f, in ? juce::Font::bold : juce::Font::plain));
+        g.drawText (thNote (k, names), juce::Rectangle<float> (area.getX() + k * cw, (float) lab.getY(), cw, 20.0f), juce::Justification::centred);
+    }
+}
+
+//==============================================================================
 static const char* kInstNames[] = { "Guitarra", "Bajo", "Ukelele", "Banjo", "Cromático" };
 
 TunerEditor::TunerEditor (TunerProcessor& p) : AudioProcessorEditor (&p), proc (p)
@@ -155,7 +226,7 @@ TunerEditor::TunerEditor (TunerProcessor& p) : AudioProcessorEditor (&p), proc (
     {
         auto f = proc.saveReport (u8 ("informe manual (botón)"));
         f.revealToUser();
-        juce::AlertWindow::showAsync (juce::MessageBoxOptions().withIconType (juce::MessageBoxIconType::InfoIcon).withTitle ("SampledHead Tuner")
+        juce::AlertWindow::showAsync (juce::MessageBoxOptions().withIconType (juce::MessageBoxIconType::InfoIcon).withTitle ("TunerHead")
                                         .withMessage (u8 ("Informe guardado en:\n") + f.getFullPathName()).withButton ("Aceptar", 1).withAssociatedComponent (this), nullptr);
     };
     for (auto* b : { &autoB, &manualB, &refB, &muteB, &reportB }) addAndMakeVisible (b);
@@ -187,10 +258,30 @@ TunerEditor::TunerEditor (TunerProcessor& p) : AudioProcessorEditor (&p), proc (
     muteInfo.setText (u8 ("Corta el sonido de la pista mientras afinas. El tono de referencia suena igualmente."), juce::dontSendNotification);
     helpInfo.setText (u8 ("Pon el plugin al principio de la cadena, con el instrumento conectado a la pista. Toca las cuerdas una a una."), juce::dontSendNotification);
     for (auto* l : { &muteInfo, &helpInfo }) { l->setColour (juce::Label::textColourId, tcol::muted); l->setFont (juce::FontOptions (12.0f)); l->setJustificationType (juce::Justification::topLeft); addAndMakeVisible (l); }
-    footer.setText (u8 ("SampledHead Tuner · VST v") + TunerProcessor::kVersion + u8 (" · Sampled Head"), juce::dontSendNotification);
+    footer.setText (u8 ("TunerHead · VST v") + TunerProcessor::kVersion + u8 (" · Sampled Head (antes SampledHead Tuner)"), juce::dontSendNotification);
     footer.setColour (juce::Label::textColourId, tcol::muted); footer.setFont (juce::FontOptions (12.0f));
     addAndMakeVisible (footer);
     addChildComponent (update);
+
+    // TunerHead 1.2: modos, escucha, memoria y BassHead
+    const char* modes[] = { "Afinador", "Nota", "Acorde", "Escala" };
+    for (int i = 0; i < 4; ++i) { auto* b = modeButtons.add (new juce::TextButton (modes[i])); b->onClick = [this, i] { setParam (pid::view, (float) i); }; addAndMakeVisible (b); }
+    const char* listens[] = { "Todo", "Solo bajo", "Sin bajo" };
+    for (int i = 0; i < 3; ++i) { auto* b = listenButtons.add (new juce::TextButton (listens[i])); b->onClick = [this, i] { setParam (pid::listen, (float) i); }; addChildComponent (b); }
+    const char* mems[] = { "8 s", "30 s", "Toda" };
+    for (int i = 0; i < 3; ++i) { auto* b = memButtons.add (new juce::TextButton (mems[i])); b->onClick = [this, i] { setParam (pid::memory, (float) i); }; addChildComponent (b); }
+    listenLabel.setText ("Escucha", juce::dontSendNotification); memLabel.setText ("Memoria de la escala", juce::dontSendNotification);
+    for (auto* l : { &listenLabel, &memLabel, &bhInfo }) { l->setColour (juce::Label::textColourId, tcol::muted); l->setFont (juce::FontOptions (13.0f)); addChildComponent (l); }
+    bhInfo.setJustificationType (juce::Justification::topLeft); bhInfo.setFont (juce::FontOptions (12.0f));
+    bhInfo.setText (u8 ("«Guardar para BassHead» deja la escala en Documentos/SampledHead/tunerhead-escala.txt; BassHead (VST) la toma con «Tomar escala de TunerHead»."), juce::dontSendNotification);
+    saveScaleB.setButtonText ("Guardar para BassHead"); resetKeyB.setButtonText ("Empezar de nuevo");
+    saveScaleB.onClick = [this]
+    {
+        juce::String msg; proc.saveScaleForBassHead (msg);
+        juce::AlertWindow::showAsync (juce::MessageBoxOptions().withIconType (juce::MessageBoxIconType::InfoIcon).withTitle ("TunerHead").withMessage (msg).withButton ("Aceptar", 1).withAssociatedComponent (this), nullptr);
+    };
+    resetKeyB.onClick = [this] { proc.resetKey(); };
+    addChildComponent (saveScaleB); addChildComponent (resetKeyB); addChildComponent (reading);
 
     setSize (840, 640);
     timerCallback();
@@ -240,8 +331,32 @@ void TunerEditor::refreshStrings()
     resized();
 }
 
+void TunerEditor::applyMode (int mode)
+{
+    const bool tuner = mode == 0;
+    for (auto* b : instButtons) b->setVisible (tuner);
+    for (auto* b : stringButtons) b->setVisible (tuner);
+    for (juce::Component* c : { (juce::Component*) &tuningBox, (juce::Component*) &capoMinus, (juce::Component*) &capoPlus, (juce::Component*) &capoLabel,
+                                (juce::Component*) &meter, (juce::Component*) &autoB, (juce::Component*) &manualB, (juce::Component*) &refB }) c->setVisible (tuner);
+    reading.setVisible (! tuner);
+    for (auto* b : listenButtons) b->setVisible (! tuner);
+    listenLabel.setVisible (! tuner);
+    for (auto* b : memButtons) b->setVisible (mode == 3);
+    memLabel.setVisible (mode == 3); saveScaleB.setVisible (mode == 3); resetKeyB.setVisible (mode == 3); bhInfo.setVisible (mode == 3);
+    helpInfo.setVisible (tuner); muteInfo.setVisible (tuner);
+    resized(); repaint();
+}
+
 void TunerEditor::timerCallback()
 {
+    {   // TunerHead 1.2
+        const int mode = juce::roundToInt (par (pid::view)), lis = juce::roundToInt (par (pid::listen)), mem = juce::roundToInt (par (pid::memory));
+        if (mode != lastMode) { lastMode = mode; applyMode (mode); }
+        for (int i = 0; i < modeButtons.size(); ++i) modeButtons[i]->setToggleState (i == mode, juce::dontSendNotification);
+        for (int i = 0; i < listenButtons.size(); ++i) listenButtons[i]->setToggleState (i == lis, juce::dontSendNotification);
+        for (int i = 0; i < memButtons.size(); ++i) memButtons[i]->setToggleState (i == mem, juce::dontSendNotification);
+        if (mode != 0) { reading.set (mode, proc.getTh(), juce::roundToInt (par (pid::names)), listenButtons[lis]->getButtonText()); return; }
+    }
     const int inst = juce::roundToInt (par (pid::instrument)), tun = juce::roundToInt (par (pid::tuning)), capo = juce::roundToInt (par (pid::capo));
     const int names = juce::roundToInt (par (pid::names)), acc = juce::roundToInt (par (pid::acc));
     if (inst != lastInst) { lastInst = inst; rebuildTunings(); lastTuning = -2; }
@@ -288,16 +403,16 @@ void TunerEditor::paint (juce::Graphics& g)
     const float hs[] = { 10, 18, 24, 16, 8 };
     for (int i = 0; i < 5; ++i) { g.setColour (bars[i]); g.fillRoundedRectangle (18.0f + i * 6.0f, 28.0f - hs[i] * 0.5f, 3.5f, hs[i], 1.75f); }
     g.setColour (tcol::text); g.setFont (juce::FontOptions (19.0f, juce::Font::bold));
-    g.drawText ("SampledHead", 56, 14, 130, 28, juce::Justification::centredLeft);
-    g.setColour (tcol::teal); g.drawText ("Tuner", 172, 14, 70, 28, juce::Justification::centredLeft);
-    g.setColour (tcol::panel2); g.fillRoundedRectangle (236.0f, 18.0f, 42.0f, 20.0f, 6.0f);
-    g.setColour (tcol::muted); g.setFont (juce::FontOptions (11.0f, juce::Font::bold)); g.drawText ("VST", 236, 18, 42, 20, juce::Justification::centred);
+    g.drawText ("Tuner", 56, 14, 60, 28, juce::Justification::centredLeft);
+    g.setColour (tcol::teal); g.drawText ("Head", 104, 14, 60, 28, juce::Justification::centredLeft);
+    g.setColour (tcol::panel2); g.fillRoundedRectangle (152.0f, 18.0f, 42.0f, 20.0f, 6.0f);
+    g.setColour (tcol::muted); g.setFont (juce::FontOptions (11.0f, juce::Font::bold)); g.drawText ("VST", 152, 18, 42, 20, juce::Justification::centred);
     g.setColour (tcol::line); g.drawLine (0, 54, (float) getWidth(), 54);
     // paneles
-    g.setColour (tcol::panel); g.fillRoundedRectangle (16.0f, 66.0f, 540.0f, 116.0f, 14.0f);
+    g.setColour (tcol::panel); if (lastMode <= 0) g.fillRoundedRectangle (16.0f, 66.0f, 540.0f, 116.0f, 14.0f);
     g.fillRoundedRectangle (572.0f, 66.0f, 252.0f, 524.0f, 14.0f);
-    g.setColour (tcol::line); g.drawRoundedRectangle (16.5f, 66.5f, 539.0f, 115.0f, 14.0f, 1.0f); g.drawRoundedRectangle (572.5f, 66.5f, 251.0f, 523.0f, 14.0f, 1.0f);
-    g.setColour (tcol::teal); g.fillRoundedRectangle (16.0f, 74.0f, 3.0f, 100.0f, 1.5f);
+    g.setColour (tcol::line); if (lastMode <= 0) g.drawRoundedRectangle (16.5f, 66.5f, 539.0f, 115.0f, 14.0f, 1.0f); g.drawRoundedRectangle (572.5f, 66.5f, 251.0f, 523.0f, 14.0f, 1.0f);
+    g.setColour (tcol::teal); if (lastMode <= 0) g.fillRoundedRectangle (16.0f, 74.0f, 3.0f, 100.0f, 1.5f);
     g.setColour (tcol::text); g.setFont (juce::FontOptions (13.0f, juce::Font::bold)); g.drawText ("AJUSTES", 590, 78, 200, 20, juce::Justification::centredLeft);
 }
 
@@ -324,6 +439,16 @@ void TunerEditor::resized()
     muteB.setBounds (588, y, 220, 36); muteInfo.setBounds (588, y + 40, 220, 34); y += 84;
     helpInfo.setBounds (588, y, 220, 64);
     reportB.setBounds (588, 540, 220, 36);
+    // TunerHead 1.2: modos arriba; en Nota, Acorde y Escala la lectura ocupa la columna izquierda
+    for (int i = 0; i < modeButtons.size(); ++i) modeButtons[i]->setBounds (206 + i * 92, 14, 88, 28);
+    reading.setBounds (16, 66, 540, 420);
+    listenLabel.setBounds (16, 494, 80, 36);
+    for (int i = 0; i < listenButtons.size(); ++i) listenButtons[i]->setBounds (96 + i * 154, 494, 150, 36);
+    memLabel.setBounds (16, 538, 150, 36);
+    for (int i = 0; i < memButtons.size(); ++i) memButtons[i]->setBounds (166 + i * 64, 538, 60, 36);
+    saveScaleB.setBounds (364, 538, 192, 36);
+    resetKeyB.setBounds (588, 492, 220, 36);
+    bhInfo.setBounds (588, 424, 220, 62);
     footer.setBounds (16, getHeight() - 36, update.isVisible() ? 330 : 600, 24);
     update.setBounds (getWidth() - 496, getHeight() - 40, 480, 32);
 }

@@ -23,6 +23,10 @@ juce::AudioProcessorValueTreeState::ParameterLayout TunerProcessor::createLayout
     v.push_back (std::make_unique<juce::AudioParameterChoice> (P (pid::acc), "Alteraciones", juce::StringArray { "Auto", u8 ("♯"), u8 ("♭") }, 0));
     v.push_back (std::make_unique<juce::AudioParameterBool> (P (pid::mute), "Silenciar salida", false));
     v.push_back (std::make_unique<juce::AudioParameterBool> (P (pid::refTone), "Tono de referencia", false));
+    // 1.2.0 — TunerHead
+    v.push_back (std::make_unique<juce::AudioParameterChoice> (P (pid::view), "Modo", juce::StringArray { "Afinador", "Nota", "Acorde", "Escala" }, 0));
+    v.push_back (std::make_unique<juce::AudioParameterChoice> (P (pid::listen), "Escucha", juce::StringArray { "Todo", "Solo bajo", "Sin bajo" }, 0));
+    v.push_back (std::make_unique<juce::AudioParameterChoice> (P (pid::memory), "Memoria", juce::StringArray { "Corta (8 s)", "Media (30 s)", "Larga" }, 1));
     return { v.begin(), v.end() };
 }
 
@@ -45,6 +49,7 @@ void TunerProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     sr = sampleRate; blockSize = samplesPerBlock;
     tracker.prepare (sr, 26.0f, 4200.0f);      // de La0 (bajo de 5 cuerdas en Drop A) a Do8 (piano)
+    thEngine.prepare (sr);
     histN = 0; smoothLog = 0.0f;
     hz = 0.0f; clarity = 0.0f; levelDb = -120.0f;
     refPhase = 0.0;
@@ -65,6 +70,12 @@ void TunerProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
     const int n = buffer.getNumSamples();
     const int inCh = getTotalNumInputChannels(), outCh = getTotalNumOutputChannels();
     tracker.setGateDb (p (pid::gate));
+
+    // 0) TunerHead: el motor común lee la entrada antes de tocarla
+    thEngine.setSource (juce::roundToInt (p (pid::listen))); thEngine.setMemory (juce::roundToInt (p (pid::memory)));
+    thEngine.setA4 (p (pid::a4)); thEngine.setGateDb (p (pid::gate) - 8.0f);
+    if (resetKeyReq.exchange (false)) thEngine.resetKey();
+    if (inCh > 0) thEngine.process (buffer.getReadPointer (0), inCh > 1 ? buffer.getReadPointer (1) : nullptr, n);
 
     // 1) Análisis (mono)
     for (int i = 0; i < n; ++i)
@@ -156,7 +167,7 @@ juce::File TunerProcessor::saveReport (const juce::String& where)
     const auto r = getReading();
     const auto t = currentTarget();
     juce::PluginHostType host;
-    L.add (u8 ("INFORME · SampledHead Tuner (plugin)"));
+    L.add (u8 ("INFORME · TunerHead (plugin; antes SampledHead Tuner)"));
     L.add (u8 ("Versión: v") + juce::String (kVersion));
     L.add ("Fecha: " + juce::Time::getCurrentTime().toString (true, true, true, true));
     L.add (u8 ("Dónde: ") + where);
@@ -177,11 +188,24 @@ juce::File TunerProcessor::saveReport (const juce::String& where)
     if (auto xml = apvts.copyState().createXml()) L.add (xml->toString());
     L.add ("== Registro ==");
     { const juce::ScopedLock sl (logLock); L.addArray (logLines); }
-    auto dir = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("SampledHead Tuner");
+    auto dir = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("TunerHead");
     dir.createDirectory();
     auto f = dir.getChildFile ("informe-tuner-v" + juce::String (kVersion) + "-" + juce::Time::getCurrentTime().formatted ("%Y-%m-%d_%H-%M-%S") + ".txt");
     f.replaceWithText (L.joinIntoString ("\n"));
     log ("Informe guardado: " + f.getFullPathName());
+    return f;
+}
+
+juce::File TunerProcessor::saveScaleForBassHead (juce::String& message)
+{
+    const auto r = thEngine.reading();
+    if (! r.key) { message = u8 ("Todavía no hay escala: deja sonar la canción unos segundos."); return {}; }
+    char b[256]; th::writeScaleText (b, sizeof b, r);
+    auto f = scaleFile();
+    f.getParentDirectory().createDirectory();
+    if (! f.replaceWithText (juce::String (b))) { message = "No se pudo guardar en " + f.getFullPathName(); return {}; }
+    message = u8 ("Para BassHead: ") + th::NOTE_NAMES[r.keyRoot] + " " + juce::String (u8 (th::SCALE_NAMES[r.keyScale])) + u8 (". En BassHead pulsa «Tomar escala de TunerHead».");
+    log ("Escala guardada para BassHead: " + juce::String (th::NOTE_NAMES[r.keyRoot]) + " " + th::SCALE_NAMES[r.keyScale]);
     return f;
 }
 

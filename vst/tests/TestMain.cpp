@@ -1,4 +1,4 @@
-// Pruebas offline de SampledHead Tuner (plugin): precisión en las 52 afinaciones, cromático, capo, La, modos,
+// Pruebas offline de TunerHead (plugin; antes SampledHead Tuner): precisión en las 52 afinaciones, cromático, capo, La, modos,
 // silencio, tono de referencia, puerta, estado, rendimiento, informe y captura del editor.
 #include "../Source/PluginProcessor.h"
 #include "../Source/PluginEditor.h"
@@ -132,6 +132,41 @@ int main()
         juce::File out ("/tmp/tuner_editor.png"); out.deleteFile(); juce::FileOutputStream fos (out); juce::PNGImageFormat png; png.writeImageToStream (img, fos);
         std::cout << "  captura " << img.getWidth() << "x" << img.getHeight() << "\n";
     }
+    // TunerHead 1.2: nota, acorde y escala con el motor común; guardar para BassHead; capturas de los modos
+    std::cout << "== TunerHead: nota, acorde y escala ==\n";
+    {
+        TunerProcessor p; p.prepareToPlay (SR, 256);
+        auto tone = [] (std::initializer_list<double> midis, double sec, float amp) {
+            std::vector<float> v ((size_t) (sec * SR));
+            for (double m : midis) { const double f = midiToHz (m, 440); for (size_t i = 0; i < v.size(); ++i) for (int k = 1; k <= 5; ++k) v[i] += amp / k * (float) std::sin (juce::MathConstants<double>::twoPi * f * k * (double) i / SR); }
+            return v; };
+        run (p, tone ({ 43 }, 1.0, 0.3f)); auto r = p.getTh();
+        std::cout << "  nota: " << (r.note ? r.noteNum : -1) << " (" << r.cents << " c)\n"; CHECK (r.note && r.noteNum == 43, "nota G2");
+        // Sol menor pentatónica: Gm7 / Bb con bajo y melodía, 16 s
+        std::vector<float> song;
+        const int ch[4][4] = { { 55, 58, 62, 65 }, { 55, 58, 62, 65 }, { 46, 50, 53, 58 }, { 55, 58, 62, 65 } }, bass[4] = { 31, 31, 34, 31 }, mel[8] = { 67, 70, 72, 74, 77, 74, 72, 70 };
+        for (int bar = 0; bar < 8; ++bar) for (int q = 0; q < 8; ++q) {
+            auto seg = tone ({ (double) ch[bar % 4][0], (double) ch[bar % 4][1], (double) ch[bar % 4][2], (double) ch[bar % 4][3] }, 0.25, 0.05f);
+            auto b = tone ({ (double) bass[bar % 4] }, 0.25, 0.25f), m = tone ({ (double) mel[q] }, 0.25, 0.04f);
+            for (size_t i = 0; i < seg.size(); ++i) song.push_back (seg[i] + b[i] + m[i]); }
+        run (p, song); run (p, song); r = p.getTh();
+        std::cout << "  escala: " << (r.key ? th::NOTE_NAMES[r.keyRoot] : "-") << " " << (r.key ? th::SCALE_NAMES[r.keyScale] : "") << " (octava BassHead " << r.bassOct << ")\n";
+        CHECK (r.key && r.keyRoot == 7 && r.keyScale == 0, "escala G menor pentatónica");
+        char cn[24]; th::chordName (r.chordRoot, r.chordType, r.chordBass, cn, 24); std::cout << "  acorde al final: " << (r.chord ? cn : "-") << "\n";
+        juce::String msg; auto f = p.saveScaleForBassHead (msg);
+        std::cout << "  " << msg << "\n  archivo: " << f.getFullPathName() << "\n";
+        const auto sf = th::parseScaleText (f.loadFileAsString().toRawUTF8());
+        CHECK (f.existsAsFile() && sf.ok && sf.root == 7 && sf.scale == 0, "archivo para BassHead");
+        std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditor());
+        for (int mode : { 1, 2, 3 }) {
+            setP (p, pid::view, (float) mode); run (p, std::vector<float> (song.begin(), song.begin() + 48000));
+            for (int i = 0; i < 6; ++i) juce::MessageManager::getInstance()->runDispatchLoopUntil (40);
+            auto img = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
+            juce::File out ("/tmp/tunerhead_vst_modo" + juce::String (mode) + ".png"); out.deleteFile(); juce::FileOutputStream fos (out); juce::PNGImageFormat png; png.writeImageToStream (img, fos);
+        }
+        TunerProcessor q; juce::MemoryBlock mb; p.getStateInformation (mb); q.setStateInformation (mb.getData(), (int) mb.getSize());
+        CHECK (juce::roundToInt (q.p (pid::view)) == 3, "estado del modo");
+    }
     // Carga del .vst3 compilado como lo haría un DAW (si se indica la ruta)
     if (auto* path = std::getenv ("TUNER_VST3"))
     {
@@ -185,7 +220,7 @@ int main()
         auto a = open (true);  CHECK (a.first && a.second == "9.9.9", "con versión nueva aparece el aviso");
         std::cout << "  aviso: " << (a.first ? "sí" : "no") << " (v" << a.second << ")\n";
         auto b = open (false); auto c = open (false); CHECK (! c.first, "tras pulsar ✕ no vuelve a avisar de esa versión");
-        fake.replaceWithText (R"([{"tag_name":"vst-v)" + juce::String (TunerProcessor::kVersion) + R"(","html_url":"x"}])"); tmp.getChildFile ("SampledHeadTuner.settings").deleteFile();
+        fake.replaceWithText (R"([{"tag_name":"vst-v)" + juce::String (TunerProcessor::kVersion) + R"(","html_url":"x"}])"); tmp.getChildFile ("TunerHead.settings").deleteFile();
         auto d = open (false); CHECK (! d.first, "con la misma versión no hay aviso");
         unsetenv ("SH_UPDATE_FAKE"); unsetenv ("SH_UPDATE_SETTINGS"); tmp.deleteRecursively();
         juce::ignoreUnused (b);

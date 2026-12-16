@@ -31,6 +31,16 @@ private:
     juce::String note { "-" }, octave, sub; double hz = 0; float level = -120, gate = -52;
 };
 
+// TunerHead 1.2: nota, acorde o escala en grande, con las 12 notas debajo
+class ReadingView : public juce::Component
+{
+public:
+    void paint (juce::Graphics&) override;
+    void set (int mode, const th::Reading& r, int names, const juce::String& listen) { this->mode = mode; R = r; this->names = names; this->listen = listen; repaint(); }
+private:
+    int mode = 1, names = 0; th::Reading R; juce::String listen;
+};
+
 class TunerEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
@@ -57,8 +67,15 @@ private:
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> tolAtt, gateAtt;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> namesAtt, accAtt;
     NeedleMeter meter;
+    // TunerHead 1.2
+    juce::OwnedArray<juce::TextButton> modeButtons, listenButtons, memButtons;
+    juce::TextButton saveScaleB, resetKeyB;
+    juce::Label listenLabel, memLabel, bhInfo;
+    ReadingView reading;
+    int lastMode = -1;
+    void applyMode (int mode);
 public:
-    shupdate::UpdateBanner update { "Sampledhead-tuner", "SampledHead Tuner", TunerProcessor::kVersion, tcol::panel2, tcol::text, tcol::teal };
+    shupdate::UpdateBanner update { "Sampledhead-tuner", "TunerHead", TunerProcessor::kVersion, tcol::panel2, tcol::text, tcol::teal };
 private:
     int lastInst = -1, lastTuning = -2, lastCapo = -1, lastNames = -1, lastAcc = -1;
     double holdUntil = 0; shtuner::Target held; double heldHz = 0;

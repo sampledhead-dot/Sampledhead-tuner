@@ -1,7 +1,7 @@
-# SampledHead Tuner — HOJA DE PROYECTO (v1.03)
+# TunerHead (antes SampledHead Tuner) — HOJA DE PROYECTO
 
 ## Descripción
-App web (PWA, un solo `index.html`) de afinador + detector de acordes, de la serie SampledHead. Pestañas: Afinador (guitarra, bajo, ukelele, banjo, cromático) y Acordes (directo y análisis de archivo, escalas 60+ con favoritas). ES/EN, guía de usuario integrada.
+App web (PWA, un solo `index.html`) de afinador + detector de nota, acordes y escala, de la serie Sampled Head. **Desde 26.12.63 se llama TunerHead** y es la misma app que el plugin TunerHead (MPC Sample con Melodee y con el firmware de Akai) y el VST3/AU: mismo motor (`vst/Source/tunerhead.h`, copia de `melodee-plugins/TunerHead/dsp/tunerhead.h`; en la web, su traducción a JavaScript `THE`). Pestañas: Afinador (guitarra, bajo, ukelele, banjo, cromático) y Acordes (directo y análisis de archivo, escalas 60+ con favoritas). ES/EN, guía de usuario integrada.
 
 ## Arquitectura
 - `index.html` (todo incrustado), `manifest.webmanifest`, `sw.js` (caché `sampledhead-tuner-v1.01`, stale-while-revalidate).
@@ -11,6 +11,11 @@ App web (PWA, un solo `index.html`) de afinador + detector de acordes, de la ser
 - Repo: `sampledhead-dot/Sampledhead-tuner` (web en raíz; VST3/AU en `vst/`, solo afinador, no afectado). Las apps Windows/Mac/Android de `SH-apps` cargan el contenido del último commit.
 
 ## Historial
+- **26.12.63** (16-12-2026): **TunerHead.** Petición del usuario: «adaptar el Sampled Head Tuner para que sea un plugin… afinador o detector de notas y acordes para la entrada externa pero también para lo que suena al presionar un pad, con la posibilidad de aislar el bajo o solo detectar la nota del bajo… para poner la nota y la escala en BassHead»; «ponle TunerHead y cámbiale el nombre al Sampled Head Tuner, para que sean la misma aplicación en diferentes plataformas».
+  - Nombre TunerHead en la web (título, cabecera, pie, manifiesto, guía, informe `tunerhead-informe-…`, copia `tunerhead_backup.json`), escritorio y Android (`desktop/apps.json`: name/productName; mismo id `tuner` y appId), portal (dl `TunerHead` con `dlOld` para los instaladores de antes), sh-core y VST (PRODUCT_NAME «TunerHead», mismos códigos Smhd/Shtu). El repositorio y la URL no cambian. Las claves de localStorage siguen siendo `sampledhead.tuner` (para no perder los ajustes).
+  - **Pestaña Escala** (ámbar): el motor de TunerHead en JavaScript (`THE`, traducción línea a línea del C++; comparado con el C++ sobre la misma canción: mismas lecturas). En directo (toma continua con un ScriptProcessor sobre la fuente del micro) o **Archivo** (se analiza entero con memoria larga). Escucha Todo / Solo bajo / Sin bajo; memoria 8 s / 30 s / toda. Raíz y escala con las 9 escalas de BassHead, seguridad, segundos, octava para BassHead, aviso si no suena ninguna tercera, las 12 notas (las de la escala en color). Nota, bajo y acorde en directo.
+  - **Enviar a BassHead**: `localStorage['sh.tunerhead.escala']` = `{v:1, root, scale, octave, name, at}` (las apps de sampledhead-dot.github.io comparten origen) + BroadcastChannel `sh-tunerhead`. BassHead web 1.1 tiene «Tomar escala de TunerHead». **Archivo para la MPC (.txt)**: el mismo texto que el plugin (`tunerhead 1`, `raiz`, `escala`, `octava`, `nombre`) para copiarlo a Melodee/SampledHead/.
+  - Pruebas: Playwright 1280 y 360 px, micro falso de Chromium, archivo sintético en Sol menor pentatónica → «G Menor pentatónica, octava 1», envío a BassHead comprobado en BassHead web. Sin errores.
 - **26.12.0** (01-12-2026): **versión común de Sampled Head.** Todas las apps (web, escritorio, plataforma, Android y portal) llevan el mismo número AA.MM.N y avanza en todas con cada entrega (`SH-apps/scripts/version.py --next`). Los plugins VST y MPC siguen con su número.
 - **VST 1.1.1** (01-12-2026): en Mac pedía macOS 15 (el mínimo 10.13 iba después de `project()`) y no abría en macOS 12. Arreglado; CI lo comprueba.
 - **1.05** (28-11-2026): icono nuevo con el estilo del logo de Sampled Head (círculo naranja con sombra, aparato en crema con huecos naranjas y pegatina negra inclinada con el nombre), como FuzzHead, GlitchHead y TapeHead. Archivos `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` y `favicon-32.png` (los iconos ya no van incrustados en base64 en el HTML ni en el manifiesto). Fuente: `gen.py` del chat (SVG → PNG con Chrome).
@@ -22,7 +27,8 @@ App web (PWA, un solo `index.html`) de afinador + detector de acordes, de la ser
 
 ## Reglas permanentes
 - **Móvil y zoom (regla de todas las apps de Sampled Head, desde 26.12.7)**: toda zona que se pueda ampliar (rejillas, piano roll, formas de onda, secuenciadores…) se amplía pellizcando con dos dedos y se desplaza con dos dedos; un dedo sigue editando. En el móvil (desde 360 px de ancho): una vista cada vez con pestañas grandes abajo, botones de ~44 px, textos de 12 px o más, etiquetas estrechas, lo poco usado tras «⋯ Más» y nada cortado. Probar con tamaños de móvil y gestos de dos dedos. Detalle en la hoja de SH-apps («Móvil y zoom — REGLA»).
-- Versión en el pie; entrega `sampledhead-tuner-vN.zip` con carpeta, standalone y esta hoja.
+- Versión en el pie; entrega `tunerhead-vN.zip` con carpeta, standalone y esta hoja.
+- El motor de nota/acorde/escala es común: cambiarlo en `melodee-plugins/TunerHead/dsp/tunerhead.h`, copiarlo a `vst/Source/tunerhead.h` y trasladar el cambio a `THE` (index.html); comprobar que C++ y JS dan lo mismo.
 - Informe de error automático y manual (sin contenido de archivos).
 - Probar en navegador headless y decir qué no se probó.
 

@@ -1,12 +1,14 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "TunerLogic.h"
+#include "tunerhead.h"
 
 namespace pid
 {
     static const juce::String instrument { "instrument" }, tuning { "tuning" }, capo { "capo" }, a4 { "a4" },
         autoString { "autoString" }, string { "string" }, tol { "tol" }, gate { "gate" }, names { "names" },
-        acc { "acc" }, mute { "mute" }, refTone { "refTone" };
+        acc { "acc" }, mute { "mute" }, refTone { "refTone" },
+        view { "view" }, listen { "listen" }, memory { "memory" };   // 1.2.0 (TunerHead): al final, sin reordenar
 }
 
 class TunerProcessor : public juce::AudioProcessor
@@ -20,7 +22,7 @@ public:
 
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override { return true; }
-    const juce::String getName() const override { return "SampledHead Tuner"; }
+    const juce::String getName() const override { return "TunerHead"; }
     bool acceptsMidi() const override { return false; }
     bool producesMidi() const override { return false; }
     double getTailLengthSeconds() const override { return 0.0; }
@@ -46,7 +48,14 @@ public:
     juce::File saveReport (const juce::String& where);
     void log (const juce::String& msg);
 
-    static constexpr const char* kVersion = "1.1.1";
+    static constexpr const char* kVersion = "1.2.0";
+
+    // TunerHead: nota, bajo, acorde y escala con el motor común (el de la MPC Sample)
+    th::Reading getTh() const { return thEngine.reading(); }
+    void resetKey() { resetKeyReq.store (true); }
+    // Deja la escala en Documentos/SampledHead/tunerhead-escala.txt para BassHead (VST y plugin de Melodee leen el mismo texto)
+    juce::File saveScaleForBassHead (juce::String& message);
+    static juce::File scaleFile() { return juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("SampledHead").getChildFile ("tunerhead-escala.txt"); }
 
 private:
     shtuner::PitchTracker tracker;
@@ -60,6 +69,9 @@ private:
     std::atomic<float> refHz { 0.0f };       // frecuencia del tono de referencia (la fija la interfaz)
     double refPhase = 0.0;
     juce::SmoothedValue<float> refGain, passGain;
+
+    th::Engine thEngine;
+    std::atomic<bool> resetKeyReq { false };
 
     juce::CriticalSection logLock;
     juce::StringArray logLines;
