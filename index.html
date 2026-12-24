@@ -151,6 +151,40 @@ details.sec::before{content:"";position:absolute;left:0;top:12px;bottom:12px;wid
 <main class="unit"><section class="view on" id="vTuner"></section><section class="view" id="vChords"></section><section class="view" id="vKey"></section></main>
 <footer class="foot"><span id="ftVer">TunerHead</span><button class="btn sm" id="rptB" data-act="rpt">Descargar informe (.txt)</button></footer>
 <div id="toast" role="status"></div>
+<!-- sh-audio -->
+<script>
+/* sh-audio.js — abrir el audio sin cortes en el móvil, igual en todas las apps de Sampled Head (v1.0.0, 24-12-2026).
+ * Se edita SOLO en SH-apps/sh-core; `node sh-core/sync.js` lo mete en el index.html de cada app, entre las marcas «sh-audio».
+ * La web calcula el sonido de 128 en 128 muestras y el móvil no siempre llega a tiempo. Aquí se piden bloques más grandes (Chrome 152 o
+ * posterior; los demás lo ignoran), se cuentan los cortes de verdad y, si los hay, la próxima vez se abre con más margen. En el ordenador no cambia nada. */
+(function (G) {
+  'use strict';
+  if (G.SHAudio) return;
+  const UA = navigator.userAgent, MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(UA) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(UA)), KEY = 'sh.audio';
+  // de menos a más margen: latencia pedida (s) y muestras por bloque
+  const LV = [['interactive', 512], [0.06, 512], [0.12, 1024], [0.2, 1024]];
+  let ctx = null, lv = 0, base = 0, max = 1024, t0 = 0, last = 0, n = 0, ms = 0, seen = [], up = 0, ck = null;
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }, keep = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { /* sin almacenamiento: se queda el ajuste de serie */ } };
+  /* o: {live: true} si se toca con los dedos (pads, teclado, micro): menos margen de salida · latencyHint: el del ordenador · sampleRate · block: bloque más grande que admite la app */
+  function create(o) {
+    o = o || {}; const AC = G.AudioContext || G.webkitAudioContext; if (!AC) throw new Error('Este navegador no tiene Web Audio'); const q = {}; if (o.sampleRate) q.sampleRate = o.sampleRate;
+    if (!MOBILE) { if (o.latencyHint != null) q.latencyHint = o.latencyHint; try { return watch(new AC(q)); } catch (e) { return watch(new AC(o.sampleRate ? { sampleRate: o.sampleRate } : undefined)); } }
+    base = o.live ? 0 : 1; max = o.block || 1024; const s = load(); lv = Math.min(LV.length - 1, Math.max(base, s.lv | 0)); let c; const L = LV[lv];
+    try { c = new AC(Object.assign({}, q, { latencyHint: L[0], renderSizeHint: Math.min(max, L[1]) })); } catch (e) { try { c = new AC(Object.assign({}, q, { latencyHint: o.latencyHint == null ? 'interactive' : o.latencyHint })); } catch (e2) { c = o.sampleRate ? new AC({ sampleRate: o.sampleRate }) : new AC(); } } return watch(c);
+  }
+  function watch(c) { ctx = c; t0 = 0; last = 0; if (!ck) ck = setInterval(look, 1000); return c; }
+  function look() {
+    if (!ctx || ctx.state !== 'running' || document.hidden) { t0 = 0; return; } const p = ctx.playbackStats, now = performance.now(); if (!p || p.underrunEvents == null) return; const d = p.underrunEvents - last; last = p.underrunEvents; if (!t0) { t0 = now; return; } if (now - t0 < 3000 || d <= 0) return;   // al arrancar siempre hay alguno
+    n += d; ms = p.underrunDuration * 1000; seen.push([now, d]); while (seen.length && now - seen[0][0] > 15000) seen.shift(); if (!MOBILE || up || seen.reduce((a, x) => a + x[1], 0) < 4) return; if (lv < LV.length - 1) { up = 1; keep({ lv: lv + 1 }); console.warn('[audio] ' + n + ' cortes: la próxima vez se abre con más margen'); }
+  }
+  // una línea para el informe
+  const line = () => { if (!ctx) return 'Audio: sin abrir'; const p = ctx.playbackStats; return 'Audio: ' + ctx.sampleRate + ' Hz, ' + ctx.state + ', bloques de ' + (ctx.renderQuantumSize || 128) + ', latencia ' + Math.round(((ctx.baseLatency || 0) + (ctx.outputLatency || 0)) * 1000) + ' ms' + (MOBILE ? ', margen ' + (lv + 1) + ' de ' + LV.length : '') + ' · cortes: ' + (p && p.underrunEvents != null ? n + ' (' + Math.round(ms) + ' ms)' : 'este navegador no los cuenta') + (up ? ' · la próxima vez, más margen' : ''); };
+  G.SHAudio = { version: '1.0.0', create, watch, line, MOBILE, block: c => (c && c.renderQuantumSize) || 128,
+    // lo que Chrome alarga cada vuelta de un eco con realimentación (un bloque): hay que restárselo al retardo para que las repeticiones caigan a tempo
+    lag: c => ((c && c.renderQuantumSize) || 128) / c.sampleRate, reset: () => keep({ lv: 0 }) };
+})(window);
+</script>
+<!-- /sh-audio -->
 <script>
 /* TunerHead — informe de error (.txt) automático y manual */
 const RPT=(function(){
@@ -181,7 +215,7 @@ const RPT=(function(){
     add('URL',location.protocol+'//'+location.host+location.pathname); add('Protocolo',location.protocol); add('Contexto seguro',String(window.isSecureContext));
     add('COOP/COEP (crossOriginIsolated)',String(window.crossOriginIsolated));
     let gpu='no disponible'; try{ if(nav.gpu){ gpu='navigator.gpu presente'; const ad=await Promise.race([nav.gpu.requestAdapter(),new Promise(function(r){ setTimeout(function(){ r(null); },600); })]); gpu+=ad?' · adaptador obtenido':' · sin adaptador'; } }catch(e){ gpu='error: '+e.message; }
-    add('WebGPU',gpu);
+    add('WebGPU',gpu); if(window.SHAudio) L.push(SHAudio.line());
     try{ if(performance.memory){ const m=performance.memory; add('Memoria JS (MB)','usada '+(m.usedJSHeapSize/1048576).toFixed(0)+' · total '+(m.totalJSHeapSize/1048576).toFixed(0)+' · límite '+(m.jsHeapSizeLimit/1048576).toFixed(0)); } else add('Memoria JS','no disponible en este navegador'); }catch(e){}
     try{ add('Audio',(typeof Eng!=='undefined'&&Eng.ctx)?('AudioContext '+Eng.ctx.state+' · '+Eng.ctx.sampleRate+' Hz · micrófono '+(Eng.on?'activo':'inactivo')):'sin AudioContext todavía'); }catch(e){}
     add('Service worker',('serviceWorker' in nav)?(nav.serviceWorker.controller?'activo':'sin controlar'):'no soportado');
@@ -874,7 +908,7 @@ return {fft:fft,pitch:pitch,yin:yin,refine:refine,spectrum:spectrum,pickPeaks:pi
 })();
 
 /* TunerHead — app: textos, estado, utilidades, audio */
-const VER='26.12.94';
+const VER='26.12.95';
 /* ===== i18n ===== */
 const D={}; function d(k,es,en){D[k]=[es,en];}
 let LANG='es';
@@ -1024,7 +1058,7 @@ function openPicker(cfg){
 }
 /* ===== motor de audio ===== */
 const Eng={ctx:null,stream:null,src:null,an:null,buf:null,on:false,fs:44100,devs:[],
-  ensureCtx:function(){ if(!this.ctx){ const AC=window.AudioContext||window.webkitAudioContext; this.ctx=new AC({latencyHint:'interactive'}); this.fs=this.ctx.sampleRate; this.ctx.onstatechange=function(){ if(Eng.ctx.state==='interrupted'||Eng.ctx.state==='suspended'){ if(!document.hidden&&Eng.on) Eng.ctx.resume().catch(function(){}); } }; } if(this.ctx.state==='suspended') this.ctx.resume().catch(function(){}); return this.ctx; },
+  ensureCtx:function(){ if(!this.ctx){ const AC=window.AudioContext||window.webkitAudioContext; this.ctx=window.SHAudio?SHAudio.create({live:true,latencyHint:'interactive'}):new AC({latencyHint:'interactive'}); this.fs=this.ctx.sampleRate; this.ctx.onstatechange=function(){ if(Eng.ctx.state==='interrupted'||Eng.ctx.state==='suspended'){ if(!document.hidden&&Eng.on) Eng.ctx.resume().catch(function(){}); } }; } if(this.ctx.state==='suspended') this.ctx.resume().catch(function(){}); return this.ctx; },
   start:async function(){
     if(this.on) return true;
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ toast(t('micNo')); return false; }
